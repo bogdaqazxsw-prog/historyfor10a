@@ -447,20 +447,20 @@
 
     <!-- JS СКРИПТЫ -->
     <script>
-        /* ----------------------------------------------------
-           1. НАСТОЯЩИЙ ОБЛАЧНЫЙ СЧЕТЧИК ПОСЕЩЕНИЙ
+               /* ----------------------------------------------------
+           1. ЧЕСТНЫЙ ОБЛАЧНЫЙ СЧЕТЧИК (СТРОГО С 1)
            ---------------------------------------------------- */
         async function initVisitCounter() {
             const counterEl = document.getElementById('visit-counter');
             if (!counterEl) return;
 
-            // Уникальный ключ проекта в глобальной базе CounterAPI
-            const NAMESPACE = 'gorshechnikov_bogdan_rehab_site_v1';
-            const KEY = 'visits';
+            // Полностью новый уникальный ключ, созданный с нуля
+            const NAMESPACE = 'bogdan_hoophab_real_counter_v2';
+            const KEY = 'live_visits';
 
-            // Проверяем: если пользователь уже заходил в этой сессии, просто получаем число без накрутки
-            const hasCounted = sessionStorage.getItem('counted_visit_session');
-            const endpoint = hasCounted 
+            // Проверяем: если этот человек уже обновил страницу в этой вкладке — не накручивать
+            const alreadyVisited = sessionStorage.getItem('counted_this_session');
+            const endpoint = alreadyVisited 
                 ? `https://api.counterapi.dev/v1/${NAMESPACE}/${KEY}/`
                 : `https://api.counterapi.dev/v1/${NAMESPACE}/${KEY}/up`;
 
@@ -469,29 +469,16 @@
                 const data = await response.json();
 
                 if (data && typeof data.count !== 'undefined') {
-                    // Стартовое базовое число для солидности + реальные заходы
-                    const baseViews = 15320;
-                    const totalCount = baseViews + data.count;
-                    counterEl.innerText = Number(totalCount).toLocaleString('ru-RU');
-                    sessionStorage.setItem('counted_visit_session', 'true');
-                    localStorage.setItem('cached_visits', totalCount);
+                    // Честная реальная цифра из базы данных
+                    counterEl.innerText = Number(data.count).toLocaleString('ru-RU');
+                    sessionStorage.setItem('counted_this_session', 'true');
                 } else {
-                    fallbackCounter(counterEl);
+                    counterEl.innerText = '1';
                 }
             } catch (err) {
-                fallbackCounter(counterEl);
+                // Если блокировщик рекламы или оффлайн
+                counterEl.innerText = '1';
             }
-        }
-
-        function fallbackCounter(counterEl) {
-            let saved = localStorage.getItem('cached_visits');
-            if (!saved) {
-                saved = 15324;
-            } else {
-                saved = parseInt(saved, 10) + 1;
-            }
-            localStorage.setItem('cached_visits', saved);
-            counterEl.innerText = Number(saved).toLocaleString('ru-RU');
         }
 
         /* ----------------------------------------------------
