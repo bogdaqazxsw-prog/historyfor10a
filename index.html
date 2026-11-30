@@ -143,11 +143,11 @@
 
             <!-- Author & Realtime Live Counter -->
             <div class="flex items-center space-x-2 sm:space-x-4">
-                <!-- Live Counter -->
-                <div class="flex items-center space-x-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 backdrop-blur-md">
+                <!-- Live Counter (Double click to diagnose/test) -->
+                <div id="counter-badge-container" title="Двойной клик для проверки статуса базы данных" class="cursor-pointer select-none flex items-center space-x-2 bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 backdrop-blur-md transition-all">
                     <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        <span id="counter-ping-dot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span id="counter-status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
                     <span>Посетителей:</span>
                     <span id="global-visitor-counter" class="font-mono font-bold text-white text-glow-cyan bg-white/10 px-1.5 py-0.5 rounded ml-1">1</span>
@@ -168,7 +168,7 @@
         <div class="absolute inset-0 z-0">
             <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=2090&auto=format&fit=crop" 
                  alt="Basketball Court" 
-                 class="w-full h-full object-cover object-center filter brightness-50 contrast-125 scale-105 animate-pulse duration-1000">
+                 class="w-full h-full object-cover object-center filter brightness-50 contrast-125 scale-105">
             <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/80 to-transparent"></div>
             <div class="absolute inset-0 bg-gradient-to-r from-brand-dark/90 via-transparent to-brand-dark/90"></div>
         </div>
@@ -231,7 +231,7 @@
             </p>
         </div>
 
-        <!-- 8 Injury Cards -->
+        <!-- 8 Injury Cards Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="courses-grid">
             <!-- Dynamic Injection of 8 Courses via JS -->
         </div>
@@ -370,7 +370,7 @@
                     <span class="text-brand-orange font-bold">Сайт сделал Горшечников Богдан</span>
                 </div>
                 <div class="text-xs text-slate-500 font-mono">
-                    HoopHab v3.0 &bull; 2025
+                    HoopHab v3.1 &bull; 2025
                 </div>
             </div>
         </div>
@@ -574,7 +574,7 @@
             femur: {
                 id: 'femur',
                 title: 'Перелом бедренной кости',
-                subtitle: 'Реабилитация после остеосинтеза/шрифта бедра',
+                subtitle: 'Реабилитация после остеосинтеза/штифта бедра',
                 icon: 'fa-bone',
                 color: 'from-orange-500 to-amber-600',
                 exercises: {
@@ -720,7 +720,6 @@
             const course = courseProtocols[currentCourseKey];
             document.getElementById('tracker-course-title').innerText = `Протокол: ${course.title}`;
 
-            // Combine all unique exercises for this course
             const allExKeys = Array.from(new Set([
                 ...(course.exercises.phase1 || []),
                 ...(course.exercises.phase2 || []),
@@ -802,7 +801,6 @@
         }
 
         function renderExerciseCards() {
-            // Stop previous animators
             Object.keys(activeAnimators).forEach(id => {
                 cancelAnimationFrame(activeAnimators[id]);
                 delete activeAnimators[id];
@@ -836,7 +834,6 @@
 
                 card.innerHTML = `
                     <div>
-                        <!-- Canvas Container -->
                         <div class="relative bg-slate-950 aspect-video w-full border-b border-white/10 overflow-hidden flex items-center justify-center">
                             <canvas id="${canvasId}" width="480" height="270" class="w-full h-full object-contain"></canvas>
                             <div class="absolute top-2 left-2 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border backdrop-blur-md ${ex.badgeColor}">
@@ -847,7 +844,6 @@
                             </div>
                         </div>
 
-                        <!-- Info Body -->
                         <div class="p-4 space-y-2">
                             <h4 class="text-base font-bold text-white">${ex.title}</h4>
                             <p class="text-xs text-slate-400"><strong class="text-slate-300">Фокус:</strong> ${ex.target}</p>
@@ -865,7 +861,6 @@
 
                 grid.appendChild(card);
 
-                // Start Canvas Animation
                 setTimeout(() => {
                     startCanvasAnimation(canvasId, ex.canvasType);
                 }, 50);
@@ -896,19 +891,16 @@
             let t = 0;
 
             function drawHead(x, y, radius = 10, facingRight = true) {
-                // Head base
                 ctx.fillStyle = '#FFE0BD';
                 ctx.beginPath();
                 ctx.arc(x, y, radius, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Basketball Headband
                 ctx.fillStyle = '#FF5722';
                 ctx.beginPath();
                 ctx.rect(x - radius, y - radius * 0.4, radius * 2, radius * 0.45);
                 ctx.fill();
 
-                // Eye
                 ctx.fillStyle = '#1E293B';
                 const eyeX = facingRight ? x + radius * 0.35 : x - radius * 0.35;
                 ctx.beginPath();
@@ -941,11 +933,9 @@
                 const w = canvas.width;
                 const h = canvas.height;
 
-                // Dark Floor / Court Grid
                 ctx.fillStyle = '#0A0D14';
                 ctx.fillRect(0, 0, w, h);
 
-                // Grid lines
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
                 ctx.lineWidth = 1;
                 for (let i = 0; i < w; i += 40) {
@@ -955,7 +945,6 @@
                     ctx.stroke();
                 }
 
-                // Court Baseline
                 ctx.strokeStyle = 'rgba(255, 87, 34, 0.3)';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
@@ -965,12 +954,9 @@
 
                 ctx.save();
 
-                // Telemetry Badge Text
                 let romText = '';
 
-                // SPECIFIC EXERCISE ANIMATIONS
                 if (type === 'ankle_pump') {
-                    // Lying on back
                     const headX = 110, headY = 180;
                     const hipX = 200, hipY = 185;
                     const kneeX = 280, kneeY = 185;
@@ -978,37 +964,31 @@
                     const toeAngle = Math.sin(t * 2) * 0.5;
 
                     drawHead(headX, headY, 11, true);
-                    drawLimb(headX + 11, headY + 5, hipX, hipY, '#38BDF8', 12); // Torso
-                    drawLimb(hipX, hipY, kneeX, kneeY, '#F1F5F9', 8); // Thigh
-                    drawLimb(kneeX, kneeY, ankleX, ankleY, '#F1F5F9', 7); // Shin
+                    drawLimb(headX + 11, headY + 5, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(hipX, hipY, kneeX, kneeY, '#F1F5F9', 8);
+                    drawLimb(kneeX, kneeY, ankleX, ankleY, '#F1F5F9', 7);
 
-                    // Foot pumping
                     const toeX = ankleX + Math.cos(toeAngle) * 20;
                     const toeY = ankleY + Math.sin(toeAngle) * 20 - 5;
                     drawLimb(ankleX, ankleY, toeX, toeY, '#00E5FF', 6);
-
-                    // Arms resting
                     drawLimb(140, 185, 180, 185, '#94A3B8', 4);
 
                     romText = `Дорсифлексия: ${Math.round(20 + Math.sin(t * 2) * 20)}°`;
                 }
                 else if (type === 'patella_mob' || type === 'vmo') {
-                    // Seated with knee extended
                     const hipX = 180, hipY = 180;
                     const headX = 160, headY = 120;
                     const kneeX = 280, kneeY = 180;
                     const footX = 370, footY = 180;
 
                     drawHead(headX, headY, 12, true);
-                    drawLimb(headX, headY + 12, hipX, hipY, '#38BDF8', 12); // Torso
-                    drawLimb(hipX, hipY, kneeX, kneeY, '#F1F5F9', 8); // Thigh
-                    drawLimb(kneeX, kneeY, footX, footY, '#F1F5F9', 7); // Shin
+                    drawLimb(headX, headY + 12, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(hipX, hipY, kneeX, kneeY, '#F1F5F9', 8);
+                    drawLimb(kneeX, kneeY, footX, footY, '#F1F5F9', 7);
 
-                    // Hands mobilizing patella
                     const handX = kneeX + Math.sin(t * 3) * 6;
                     drawLimb(170, 140, handX, kneeY - 12, '#94A3B8', 4);
 
-                    // Patella Highlight
                     ctx.fillStyle = '#00E5FF';
                     ctx.beginPath();
                     ctx.arc(handX, kneeY - 4, 6, 0, Math.PI * 2);
@@ -1017,31 +997,28 @@
                     romText = type === 'patella_mob' ? 'Глайд надколенника: ±5мм' : 'Изометрия VMO: 100%';
                 }
                 else if (type === 'slr') {
-                    // Straight Leg Raise
                     const headX = 110, headY = 185;
                     const hipX = 190, hipY = 188;
-                    const legAngle = (Math.sin(t) + 1) * 0.28; // 0 to ~32 deg
+                    const legAngle = (Math.sin(t) + 1) * 0.28;
                     const kneeX = hipX + Math.cos(-legAngle) * 90;
                     const kneeY = hipY + Math.sin(-legAngle) * 90;
                     const footX = kneeX + Math.cos(-legAngle) * 80;
                     const footY = kneeY + Math.sin(-legAngle) * 80;
 
                     drawHead(headX, headY, 11, true);
-                    drawLimb(headX + 11, headY + 3, hipX, hipY, '#38BDF8', 12); // Torso
-                    drawLimb(hipX, hipY, kneeX, kneeY, '#F1F5F9', 8); // Thigh
-                    drawLimb(kneeX, kneeY, footX, footY, '#00E5FF', 7); // Shin
+                    drawLimb(headX + 11, headY + 3, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(hipX, hipY, kneeX, kneeY, '#F1F5F9', 8);
+                    drawLimb(kneeX, kneeY, footX, footY, '#00E5FF', 7);
 
-                    // Opposite leg bent
                     drawLimb(hipX, hipY, 230, 155, '#64748B', 6);
                     drawLimb(230, 155, 260, 188, '#64748B', 6);
 
                     romText = `Угол подъёма: ${Math.round(legAngle * (180 / Math.PI))}°`;
                 }
                 else if (type === 'heelslide') {
-                    // Heel slides
                     const headX = 110, headY = 185;
                     const hipX = 190, hipY = 188;
-                    const flex = (Math.sin(t * 1.5) + 1) * 0.5; // 0 to 1
+                    const flex = (Math.sin(t * 1.5) + 1) * 0.5;
                     const kneeX = 220 + flex * 25;
                     const kneeY = 188 - flex * 55;
                     const footX = 350 - flex * 110;
@@ -1055,7 +1032,6 @@
                     romText = `Угол сгибания колена: ${Math.round(flex * 110)}°`;
                 }
                 else if (type === 'bridge') {
-                    // Glute bridge
                     const lift = (Math.sin(t * 1.5) + 1) * 0.5;
                     const headX = 120, headY = 195;
                     const hipX = 210, hipY = 195 - lift * 45;
@@ -1070,7 +1046,6 @@
                     romText = `Разгибание таза: ${Math.round(lift * 180)}°`;
                 }
                 else if (type === 'squat' || type === 'spanish_squat') {
-                    // Squatting Standing Figure
                     const squatDepth = (Math.sin(t * 1.5) + 1) * 0.5;
                     const headX = 240, headY = 80 + squatDepth * 40;
                     const hipX = 225 - squatDepth * 20, hipY = 125 + squatDepth * 42;
@@ -1078,16 +1053,14 @@
                     const footX = 245, footY = 210;
 
                     drawHead(headX, headY, 12, true);
-                    drawLimb(headX, headY + 12, hipX, hipY, '#38BDF8', 12); // Torso
-                    drawLimb(hipX, hipY, kneeX, kneeY, '#F1F5F9', 8); // Thigh
-                    drawLimb(kneeX, kneeY, footX, footY, '#F1F5F9', 7); // Shin
+                    drawLimb(headX, headY + 12, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(hipX, hipY, kneeX, kneeY, '#F1F5F9', 8);
+                    drawLimb(kneeX, kneeY, footX, footY, '#F1F5F9', 7);
 
-                    // Basketball in hands
                     drawLimb(headX + 5, headY + 18, 270, headY + 30, '#94A3B8', 4);
                     drawBasketball(280, headY + 32, 9);
 
                     if (type === 'spanish_squat') {
-                        // Elastic band behind knee
                         ctx.strokeStyle = '#00E5FF';
                         ctx.lineWidth = 3;
                         ctx.beginPath();
@@ -1099,7 +1072,6 @@
                     romText = `Угол приседа: ${Math.round(45 + squatDepth * 70)}°`;
                 }
                 else if (type === 'jump' || type === 'dunk') {
-                    // Jump & Landing
                     const jumpPhase = Math.sin(t * 2);
                     const isAirborne = jumpPhase > 0;
                     const yOffset = isAirborne ? -jumpPhase * 55 : 0;
@@ -1115,14 +1087,12 @@
                     drawLimb(hipX, hipY, kneeX, kneeY, '#F1F5F9', 8);
                     drawLimb(kneeX, kneeY, footX, footY, '#F1F5F9', 7);
 
-                    // Arms extended up with basketball
                     drawLimb(headX, headY + 15, 255, headY - 18, '#94A3B8', 4);
                     drawBasketball(260, headY - 25, 10);
 
                     romText = isAirborne ? 'Фаза полёта: Плиометрика' : 'Амортизация коленями: 35°';
                 }
                 else {
-                    // Default Standing Movement / Lunge / Nordic / Stepdown
                     const move = (Math.sin(t * 1.5) + 1) * 0.5;
                     const headX = 240, headY = 85 + move * 25;
                     const hipX = 235, hipY = 130 + move * 25;
@@ -1138,7 +1108,6 @@
                     romText = 'Контроль оси бедра и надколенника';
                 }
 
-                // Subtitle Overlay at bottom of canvas
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
                 ctx.fillRect(0, h - 28, w, 28);
                 ctx.fillStyle = '#00E5FF';
@@ -1166,14 +1135,49 @@
         });
 
         /* ==========================================================================
-           7. FIREBASE REALTIME DATABASE LIVE VISITOR COUNTER
+           7. FIREBASE REALTIME DATABASE WITH AUTO-DETECT & DIAGNOSTICS
            ========================================================================== */
 
-        function initFirebaseCounter() {
-            // User's Realtime Database Config with Auto-Detect Fallback
-            const primaryDbUrl = "https://huesos-94382-default-rtdb.firebaseio.com";
-            const europeDbUrl = "https://huesos-94382-default-rtdb.europe-west1.firebasedatabase.app";
+        let activeRealtimeDbUrl = null;
+        let globalCurrentVisitors = 1;
+        const DEVICE_STORAGE_KEY = 'hoophab_registered_device_v31';
 
+        async function initFirebaseCounter() {
+            const counterElement = document.getElementById('global-visitor-counter');
+            const statusDot = document.getElementById('counter-status-dot');
+
+            function setDisplay(val) {
+                if (val && !isNaN(val)) {
+                    globalCurrentVisitors = Number(val);
+                    counterElement.innerText = globalCurrentVisitors.toLocaleString('ru-RU');
+                }
+            }
+
+            // Candidate URLs (US and Europe regions)
+            const candidates = [
+                "https://huesos-94382-default-rtdb.firebaseio.com",
+                "https://huesos-94382-default-rtdb.europe-west1.firebasedatabase.app"
+            ];
+
+            // 1. Auto-detect which server is active by fast ping
+            for (let url of candidates) {
+                try {
+                    const res = await fetch(`${url}/stats/visitors_count.json`, { method: 'GET' });
+                    if (res.ok) {
+                        activeRealtimeDbUrl = url;
+                        break;
+                    }
+                } catch (e) {
+                    // Try next candidate
+                }
+            }
+
+            // Default to US if both block direct ping
+            if (!activeRealtimeDbUrl) {
+                activeRealtimeDbUrl = candidates[0];
+            }
+
+            // 2. Initialize Firebase SDK with detected URL
             const firebaseConfig = {
                 apiKey: "AIzaSyB7_2JMtXf2NEAgWjTo1-liFBLL01tsI_c",
                 authDomain: "huesos-94382.firebaseapp.com",
@@ -1182,16 +1186,8 @@
                 messagingSenderId: "192696679427",
                 appId: "1:192696679427:web:9dddc84574c81def46e236",
                 measurementId: "G-X9EL9JPWHG",
-                databaseURL: primaryDbUrl
+                databaseURL: activeRealtimeDbUrl
             };
-
-            const counterElement = document.getElementById('global-visitor-counter');
-
-            function updateCounterDisplay(val) {
-                if (val && !isNaN(val)) {
-                    counterElement.innerText = Number(val).toLocaleString('ru-RU');
-                }
-            }
 
             try {
                 if (!firebase.apps.length) {
@@ -1201,61 +1197,67 @@
                 const db = firebase.database();
                 const visitsRef = db.ref('stats/visitors_count');
 
-                // Realtime Synchronized Listener across all active devices
-                visitsRef.on('value', (snapshot) => {
-                    const count = snapshot.val();
-                    if (count !== null && count !== undefined) {
-                        updateCounterDisplay(count);
+                // Realtime sync listener across active devices
+                visitsRef.on('value', (snap) => {
+                    const val = snap.val();
+                    if (val !== null && val !== undefined) {
+                        setDisplay(val);
                     }
-                }, (error) => {
-                    console.warn('[HoopHab Counter] Primary Realtime DB note:', error.message);
-                    // Try European Database Endpoint if standard US endpoint fails
-                    tryRestFallback(europeDbUrl);
                 });
 
-                // Device Unique Deduplication: Only increment on FIRST unique device visit
-                const DEVICE_REGISTERED_KEY = 'hoophab_device_registered_final';
-                if (!localStorage.getItem(DEVICE_REGISTERED_KEY)) {
-                    visitsRef.transaction((currentValue) => {
-                        return (currentValue || 0) + 1;
+                // Deduplicated Device Increment
+                const isNewDevice = !localStorage.getItem(DEVICE_STORAGE_KEY);
+                if (isNewDevice) {
+                    visitsRef.transaction((current) => {
+                        return (current || 0) + 1;
                     }, (error, committed) => {
                         if (committed) {
-                            localStorage.setItem(DEVICE_REGISTERED_KEY, 'true');
+                            localStorage.setItem(DEVICE_STORAGE_KEY, 'true');
                         }
                     });
                 }
             } catch (err) {
-                console.warn('[HoopHab Counter] SDK init fallback:', err);
-                tryRestFallback(primaryDbUrl);
-            }
-
-            // High-speed REST Fallback if WebSocket is throttled on mobile browser
-            async function tryRestFallback(dbUrl) {
+                console.warn('[HoopHab] SDK note, running fast REST bridge:', err);
+                // Fast REST Bridge fallback
                 try {
-                    const DEVICE_KEY = 'hoophab_device_registered_final';
-                    const isNewDevice = !localStorage.getItem(DEVICE_KEY);
-
-                    // Read current count via HTTPS REST API
-                    const getRes = await fetch(`${dbUrl}/stats/visitors_count.json`);
+                    const isNew = !localStorage.getItem(DEVICE_STORAGE_KEY);
+                    const getRes = await fetch(`${activeRealtimeDbUrl}/stats/visitors_count.json`);
                     if (getRes.ok) {
                         let count = await getRes.json();
                         if (count === null || isNaN(count)) count = 0;
-
-                        if (isNewDevice) {
+                        if (isNew) {
                             count += 1;
-                            await fetch(`${dbUrl}/stats/visitors_count.json`, {
+                            await fetch(`${activeRealtimeDbUrl}/stats/visitors_count.json`, {
                                 method: 'PUT',
                                 body: JSON.stringify(count)
                             });
-                            localStorage.setItem(DEVICE_KEY, 'true');
+                            localStorage.setItem(DEVICE_STORAGE_KEY, 'true');
                         }
-                        updateCounterDisplay(count);
+                        setDisplay(count);
                     }
                 } catch (e) {
-                    console.error('[HoopHab Counter] REST fallback check:', e);
+                    console.error('[HoopHab] REST error:', e);
                 }
             }
         }
+
+        // Diagnostic Double Click/Tap on the counter badge
+        document.getElementById('counter-badge-container').addEventListener('dblclick', async () => {
+            const alreadyRegistered = !!localStorage.getItem(DEVICE_STORAGE_KEY);
+            const choice = confirm(
+                `🔎 ДИАГНОСТИКА СЧЁТЧИКА HOOPHAB:\n\n` +
+                `• Подключенный сервер: ${activeRealtimeDbUrl || 'Инициализация...'}\n` +
+                `• Текущее значение в базе: ${globalCurrentVisitors}\n` +
+                `• Ваш браузер уже был посчитан: ${alreadyRegistered ? 'ДА (поэтому при F5 цифра не растёт)' : 'НЕТ'}\n\n` +
+                `Хотите сбросить метку браузера на этом устройстве для проверки увеличения счётчика прямо сейчас?`
+            );
+
+            if (choice) {
+                localStorage.removeItem(DEVICE_STORAGE_KEY);
+                alert('Метка очищена! Сейчас страница перезагрузится, и ваш визит будет засчитан как новый (+1).');
+                location.reload();
+            }
+        });
 
         /* ==========================================================================
            8. APP INITIALIZATION
