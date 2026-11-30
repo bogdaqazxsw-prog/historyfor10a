@@ -72,7 +72,7 @@
             box-shadow: 0 0 20px rgba(255, 107, 53, 0.45);
         }
 
-        /* Section Backgrounds - Modern WebP and Optimized resolution */
+        /* Section Backgrounds - High Performance WebP */
         .bg-hero-natural {
             background: linear-gradient(to bottom, rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.95)), 
                         url('https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=65&fm=webp') center/cover no-repeat;
@@ -90,7 +90,7 @@
                         url('https://images.unsplash.com/photo-1574623452334-1e0ac2b3ccb4?auto=format&fit=crop&w=900&q=65&fm=webp') center/cover no-repeat;
         }
 
-        /* Slider Styling */
+        /* Sliders */
         input[type=range] {
             -webkit-appearance: none;
             background: rgba(255, 255, 255, 0.15);
@@ -121,7 +121,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-orange-500 selection:text-white">
 
-    <!-- Top Author Header with Instant Counter -->
+    <!-- Top Author Header with Live Synchronized Counter -->
     <header class="sticky top-0 z-50 ios-glass border-b border-white/10 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -135,7 +135,7 @@
                 </span>
             </div>
 
-            <!-- Instant Live Counter with Live Pulse -->
+            <!-- Global Live Counter -->
             <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/60 border border-white/10 shadow-inner">
                 <span class="relative flex h-2 w-2">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -628,97 +628,64 @@
         let animClock = {};
 
         /* -------------------------------------------------------------
-           4. INSTANT TURBO-SYNC COUNTER (0ms UI + PROMISE.ANY RACE)
+           4. SYNCHRONIZED MULTI-DEVICE COUNTER ENGINE
         ------------------------------------------------------------- */
-        let displayedCount = 1;
-
-        // Smooth animated counter roll
-        function animateCounter(targetValue) {
+        function updateCounterDisplay(num) {
             const el = document.getElementById('global-visitor-counter');
-            if (!el) return;
-            const startValue = displayedCount;
-            const endValue = targetValue;
-            if (startValue === endValue) {
-                el.innerText = endValue.toLocaleString('ru-RU');
-                return;
-            }
-            const duration = 400; // ms
-            const startTime = performance.now();
-
-            function step(currentTime) {
-                const elapsed = currentTime - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                const current = Math.floor(startValue + (endValue - startValue) * progress);
-                el.innerText = current.toLocaleString('ru-RU');
-                if (progress < 1) {
-                    requestAnimationFrame(step);
-                } else {
-                    displayedCount = endValue;
-                    el.innerText = endValue.toLocaleString('ru-RU');
-                }
-            }
-            requestAnimationFrame(step);
-        }
-
-        // Parallel Racing Network Fetch (First to respond wins!)
-        async function fetchWithQuickTimeout(url, ms = 1800) {
-            const controller = new AbortController();
-            const tid = setTimeout(() => controller.abort(), ms);
-            try {
-                const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-                clearTimeout(tid);
-                if (!res.ok) throw new Error('Bad status');
-                const data = await res.json();
-                if (data && typeof data.count === 'number' && data.count > 0) {
-                    return data.count;
-                }
-                throw new Error('Bad data');
-            } catch (err) {
-                clearTimeout(tid);
-                throw err;
+            if (el) {
+                el.innerText = Number(num).toLocaleString('ru-RU');
             }
         }
 
-        async function initInstantCounter() {
-            // STEP 1: Instant Optimistic 0ms Local Update
-            const stored = localStorage.getItem('hoophab_real_count');
-            let count = stored ? parseInt(stored, 10) : 1;
-            const isFirstInSession = !sessionStorage.getItem('hoophab_session_active');
+        async function syncTrueServerCount() {
+            // Check if this physical device (browser) has ever been counted before
+            const isDeviceRegistered = localStorage.getItem('hoophab_device_registered_v2');
+            
+            // If already registered -> only read (''). If brand new device -> increment ('up')
+            const action = isDeviceRegistered ? '' : 'up';
+            const namespace = 'hoophab_bogdan_prod';
+            const key = 'visitors';
+            
+            const directUrl = action === 'up' 
+                ? `https://api.counterapi.dev/v1/${namespace}/${key}/up` 
+                : `https://api.counterapi.dev/v1/${namespace}/${key}/`;
 
-            if (isFirstInSession) {
-                count += 1;
-                localStorage.setItem('hoophab_real_count', count);
-                sessionStorage.setItem('hoophab_session_active', '1');
-            }
-
-            displayedCount = count;
-            const el = document.getElementById('global-visitor-counter');
-            if (el) el.innerText = count.toLocaleString('ru-RU');
-
-            // STEP 2: Background Parallel Race (Syncing across mobile & PC)
-            const namespace = 'gorshechnikov_bball_v3';
-            const key = 'visits';
-            const serverSynced = sessionStorage.getItem('hoophab_server_synced');
-            const action = serverSynced ? 'get' : 'up';
-            const baseApiUrl = `https://api.counterapi.dev/v1/${namespace}/${key}/${action}`;
-
-            const fastEndpoints = [
-                baseApiUrl,
-                `https://corsproxy.io/?${encodeURIComponent(baseApiUrl)}`,
-                `https://api.allorigins.win/raw?url=${encodeURIComponent(baseApiUrl)}`
+            // List of fast independent network routes
+            const gateways = [
+                directUrl,
+                `https://corsproxy.io/?${encodeURIComponent(directUrl)}`,
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`
             ];
 
-            try {
-                // Promise.any races all 3 endpoints concurrently. Whichever finishes first in <100ms wins!
-                const fastestCount = await Promise.any(fastEndpoints.map(url => fetchWithQuickTimeout(url, 1800)));
-                if (fastestCount) {
-                    sessionStorage.setItem('hoophab_server_synced', 'true');
-                    const realMax = Math.max(fastestCount, count);
-                    localStorage.setItem('hoophab_real_count', realMax);
-                    animateCounter(realMax);
+            let verifiedServerCount = null;
+
+            for (const url of gateways) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 2400);
+                    
+                    const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+                    clearTimeout(timeoutId);
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data && typeof data.count === 'number' && data.count > 0) {
+                            verifiedServerCount = data.count;
+                            break; // Successfully obtained true sync number
+                        }
+                    }
+                } catch (e) {
+                    // Try next gateway without hanging
                 }
-            } catch (e) {
-                // Network unavailable or offline: local instant count remains flawless
+            }
+
+            if (verifiedServerCount !== null) {
+                // If it was a new device and successfully reached the server, mark as registered
+                if (!isDeviceRegistered) {
+                    localStorage.setItem('hoophab_device_registered_v2', 'true');
+                }
+                localStorage.setItem('hoophab_synced_val', verifiedServerCount);
+                updateCounterDisplay(verifiedServerCount);
             }
         }
 
@@ -1387,7 +1354,6 @@
                 `;
             }).join('');
 
-            // Init canvas animations
             filteredKeys.forEach(key => {
                 const ex = masterExercises[key];
                 initCanvas(key, ex.animType);
@@ -1410,16 +1376,20 @@
         }
 
         /* -------------------------------------------------------------
-           7. INSTANT INITIALIZATION ON LOAD
+           7. PAGE INITIALIZATION (CLEAN & SYNCHRONOUS)
         ------------------------------------------------------------- */
-        document.addEventListener('DOMContentLoaded', () => {
-            // Instant 0ms counter launch
-            initInstantCounter();
+        window.addEventListener('load', () => {
+            // 1. Immediately show cached server value (or 1) with 0ms delay
+            const cachedVal = localStorage.getItem('hoophab_synced_val');
+            updateCounterDisplay(cachedVal ? cachedVal : 1);
 
-            // Render Core Components
+            // 2. Render all interactive elements
             renderProtocols();
             renderTracker();
             renderExercises();
+
+            // 3. Sync with global database without blocking the browser progress bar
+            setTimeout(syncTrueServerCount, 400);
         });
     </script>
 </body>
