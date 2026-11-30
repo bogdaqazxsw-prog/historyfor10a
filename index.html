@@ -72,22 +72,22 @@
             box-shadow: 0 0 20px rgba(255, 107, 53, 0.45);
         }
 
-        /* Section Backgrounds - Optimized for fast mobile loading */
+        /* Section Backgrounds - Modern WebP and Optimized resolution */
         .bg-hero-natural {
-            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0.95)), 
-                        url('https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1080&q=65') center/cover no-repeat;
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.95)), 
+                        url('https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=65&fm=webp') center/cover no-repeat;
         }
         .bg-courses-natural {
             background: linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.88)), 
-                        url('https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=1080&q=65') center/cover no-repeat;
+                        url('https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=900&q=65&fm=webp') center/cover no-repeat;
         }
         .bg-tracker-natural {
             background: linear-gradient(to bottom, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.95)), 
-                        url('https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=1080&q=65') center/cover no-repeat;
+                        url('https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=900&q=65&fm=webp') center/cover no-repeat;
         }
         .bg-video-natural {
             background: linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.98)), 
-                        url('https://images.unsplash.com/photo-1574623452334-1e0ac2b3ccb4?auto=format&fit=crop&w=1080&q=65') center/cover no-repeat;
+                        url('https://images.unsplash.com/photo-1574623452334-1e0ac2b3ccb4?auto=format&fit=crop&w=900&q=65&fm=webp') center/cover no-repeat;
         }
 
         /* Slider Styling */
@@ -121,7 +121,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-orange-500 selection:text-white">
 
-    <!-- Top Author Header with Live Counter -->
+    <!-- Top Author Header with Instant Counter -->
     <header class="sticky top-0 z-50 ios-glass border-b border-white/10 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -135,14 +135,14 @@
                 </span>
             </div>
 
-            <!-- Global Live Counter -->
+            <!-- Instant Live Counter with Live Pulse -->
             <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/60 border border-white/10 shadow-inner">
                 <span class="relative flex h-2 w-2">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
                 <span class="text-xs text-slate-300 font-medium">Посетителей:</span>
-                <span id="global-visitor-counter" class="text-xs font-bold text-emerald-400 font-mono tracking-wider">1</span>
+                <span id="global-visitor-counter" class="text-xs font-bold text-emerald-400 font-mono tracking-wider transition-all duration-300">1</span>
             </div>
         </div>
     </header>
@@ -258,7 +258,7 @@
                 <div class="space-y-3">
                     <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center justify-between">
                         <span>Задачи на сегодня</span>
-                        <span class="text-xs text-slate-400 font-normal">Нажмите «▶ Видео» для просмотра техники</span>
+                        <span class="text-xs text-slate-400 font-normal">Нажмите «▶ Видео» для перехода к технике</span>
                     </h3>
                     <div class="space-y-2.5" id="daily-checklist-container">
                         <!-- Injected via JS -->
@@ -275,7 +275,7 @@
             <div class="text-center max-w-3xl mx-auto space-y-3">
                 <span class="text-xs font-bold text-court-orange uppercase tracking-widest">Визуальная биомеханика</span>
                 <h2 class="text-3xl sm:text-5xl font-black font-heading text-white">Видеоинструкции Упражнений</h2>
-                <p class="text-slate-300 text-sm sm:text-base">Интерактивные анимации с правильными суставными углами, траекторией баскетболиста и субтитрами.</p>
+                <p class="text-slate-300 text-sm sm:text-base">Интерактивные анимации с суставными углами, траекторией баскетболиста и субтитрами.</p>
             </div>
 
             <!-- Only 3 Phase Filters (Phase 1, 2, 3) -->
@@ -628,92 +628,97 @@
         let animClock = {};
 
         /* -------------------------------------------------------------
-           4. VISITOR COUNTER ENGINE
+           4. INSTANT TURBO-SYNC COUNTER (0ms UI + PROMISE.ANY RACE)
         ------------------------------------------------------------- */
-        function updateCountUI(val) {
+        let displayedCount = 1;
+
+        // Smooth animated counter roll
+        function animateCounter(targetValue) {
             const el = document.getElementById('global-visitor-counter');
-            if (el) {
-                el.innerText = Number(val).toLocaleString('ru-RU');
+            if (!el) return;
+            const startValue = displayedCount;
+            const endValue = targetValue;
+            if (startValue === endValue) {
+                el.innerText = endValue.toLocaleString('ru-RU');
+                return;
             }
+            const duration = 400; // ms
+            const startTime = performance.now();
+
+            function step(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(startValue + (endValue - startValue) * progress);
+                el.innerText = current.toLocaleString('ru-RU');
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    displayedCount = endValue;
+                    el.innerText = endValue.toLocaleString('ru-RU');
+                }
+            }
+            requestAnimationFrame(step);
         }
 
-        // Guaranteed timeout fetcher to avoid browser spinner locks
-        async function fetchWithTimeout(url, options = {}, timeoutMs = 2200) {
+        // Parallel Racing Network Fetch (First to respond wins!)
+        async function fetchWithQuickTimeout(url, ms = 1800) {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            const tid = setTimeout(() => controller.abort(), ms);
             try {
-                const res = await fetch(url, { ...options, signal: controller.signal });
-                clearTimeout(timer);
-                return res;
+                const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+                clearTimeout(tid);
+                if (!res.ok) throw new Error('Bad status');
+                const data = await res.json();
+                if (data && typeof data.count === 'number' && data.count > 0) {
+                    return data.count;
+                }
+                throw new Error('Bad data');
             } catch (err) {
-                clearTimeout(timer);
+                clearTimeout(tid);
                 throw err;
             }
         }
 
-        async function syncLiveCounter() {
+        async function initInstantCounter() {
+            // STEP 1: Instant Optimistic 0ms Local Update
+            const stored = localStorage.getItem('hoophab_real_count');
+            let count = stored ? parseInt(stored, 10) : 1;
+            const isFirstInSession = !sessionStorage.getItem('hoophab_session_active');
+
+            if (isFirstInSession) {
+                count += 1;
+                localStorage.setItem('hoophab_real_count', count);
+                sessionStorage.setItem('hoophab_session_active', '1');
+            }
+
+            displayedCount = count;
+            const el = document.getElementById('global-visitor-counter');
+            if (el) el.innerText = count.toLocaleString('ru-RU');
+
+            // STEP 2: Background Parallel Race (Syncing across mobile & PC)
             const namespace = 'gorshechnikov_bball_v3';
             const key = 'visits';
-            const sessionCounted = sessionStorage.getItem('hoophab_counted_session');
-            const action = sessionCounted ? 'get' : 'up';
-            const directUrl = `https://api.counterapi.dev/v1/${namespace}/${key}/${action}`;
+            const serverSynced = sessionStorage.getItem('hoophab_server_synced');
+            const action = serverSynced ? 'get' : 'up';
+            const baseApiUrl = `https://api.counterapi.dev/v1/${namespace}/${key}/${action}`;
 
-            let finalCount = null;
+            const fastEndpoints = [
+                baseApiUrl,
+                `https://corsproxy.io/?${encodeURIComponent(baseApiUrl)}`,
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(baseApiUrl)}`
+            ];
 
-            // 1. Direct attempt
             try {
-                const res = await fetchWithTimeout(directUrl, { mode: 'cors', cache: 'no-store' }, 2000);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && typeof data.count === 'number') {
-                        finalCount = data.count;
-                    }
+                // Promise.any races all 3 endpoints concurrently. Whichever finishes first in <100ms wins!
+                const fastestCount = await Promise.any(fastEndpoints.map(url => fetchWithQuickTimeout(url, 1800)));
+                if (fastestCount) {
+                    sessionStorage.setItem('hoophab_server_synced', 'true');
+                    const realMax = Math.max(fastestCount, count);
+                    localStorage.setItem('hoophab_real_count', realMax);
+                    animateCounter(realMax);
                 }
             } catch (e) {
-                // Direct connection blocked or timed out
-            }
-
-            // 2. High-speed Cloudflare CORS proxy
-            if (!finalCount) {
-                try {
-                    const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(directUrl)}`;
-                    const res = await fetchWithTimeout(proxyUrl, { cache: 'no-store' }, 2000);
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data && typeof data.count === 'number') {
-                            finalCount = data.count;
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            // 3. Fallback CORS proxy with explicit timeout
-            if (!finalCount) {
-                try {
-                    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`;
-                    const res = await fetchWithTimeout(proxyUrl, { cache: 'no-store' }, 2000);
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data && typeof data.count === 'number') {
-                            finalCount = data.count;
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            // Process counter results
-            if (finalCount && finalCount > 0) {
-                localStorage.setItem('hoophab_real_count', finalCount);
-                sessionStorage.setItem('hoophab_counted_session', 'true');
-                updateCountUI(finalCount);
-            } else {
-                let current = parseInt(localStorage.getItem('hoophab_real_count') || '1', 10);
-                if (!sessionCounted) {
-                    current += 1;
-                    localStorage.setItem('hoophab_real_count', current);
-                    sessionStorage.setItem('hoophab_counted_session', 'true');
-                }
-                updateCountUI(current);
+                // Network unavailable or offline: local instant count remains flawless
             }
         }
 
@@ -725,7 +730,6 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             
-            // Handle high-DPI retina displays
             const rect = canvas.getBoundingClientRect();
             canvas.width = rect.width * 2;
             canvas.height = 200 * 2;
@@ -856,16 +860,13 @@
 
             switch(type) {
                 case 'ankle_pump': {
-                    // Supine position with head, torso, arm
                     const headX = cx - 90, headY = floorY - 25;
                     drawHead(ctx, headX, headY, 12, true);
-                    drawLimb(ctx, headX + 10, headY + 5, cx - 20, floorY - 10, '#38bdf8', 8); // Torso
-                    drawLimb(ctx, headX + 25, headY + 5, cx - 35, floorY - 5, '#0ea5e9', 5); // Arm resting
+                    drawLimb(ctx, headX + 10, headY + 5, cx - 20, floorY - 10, '#38bdf8', 8);
+                    drawLimb(ctx, headX + 25, headY + 5, cx - 35, floorY - 5, '#0ea5e9', 5);
                     
-                    // Stationary leg
                     drawLimb(ctx, cx - 20, floorY - 10, cx + 40, floorY - 8, '#64748b', 6);
                     
-                    // Moving leg
                     const kneeX = cx + 25, kneeY = floorY - 14;
                     drawLimb(ctx, cx - 20, floorY - 10, kneeX, kneeY, '#f8fafc', 7);
                     drawKneeJoint(ctx, kneeX, kneeY);
@@ -888,16 +889,14 @@
                 case 'slr': {
                     const headX = cx - 90, headY = floorY - 16;
                     drawHead(ctx, headX, headY, 12, true);
-                    drawLimb(ctx, headX + 10, headY + 4, cx - 25, floorY - 8, '#38bdf8', 8); // Torso
-                    drawLimb(ctx, headX + 25, headY + 4, cx - 35, floorY - 4, '#0ea5e9', 5); // Arm
+                    drawLimb(ctx, headX + 10, headY + 4, cx - 25, floorY - 8, '#38bdf8', 8);
+                    drawLimb(ctx, headX + 25, headY + 4, cx - 35, floorY - 4, '#0ea5e9', 5);
 
-                    // Bent non-injured leg
                     drawLimb(ctx, cx - 25, floorY - 8, cx + 5, floorY - 35, '#64748b', 6);
                     drawLimb(ctx, cx + 5, floorY - 35, cx + 25, floorY - 4, '#64748b', 6);
                     drawSneaker(ctx, cx + 25, floorY - 4, true);
 
-                    // Straight active leg elevating
-                    const lift = (sinT + 1) * 0.5; // 0 to 1
+                    const lift = (sinT + 1) * 0.5;
                     const legAngle = -lift * 0.65;
                     const hipX = cx - 25, hipY = floorY - 8;
                     const kneeX = hipX + Math.cos(legAngle) * 55;
@@ -918,10 +917,10 @@
                 case 'heelslide': {
                     const headX = cx - 90, headY = floorY - 16;
                     drawHead(ctx, headX, headY, 12, true);
-                    drawLimb(ctx, headX + 10, headY + 4, cx - 25, floorY - 8, '#38bdf8', 8); // Torso
+                    drawLimb(ctx, headX + 10, headY + 4, cx - 25, floorY - 8, '#38bdf8', 8);
                     drawLimb(ctx, headX + 25, headY + 4, cx - 40, floorY - 4, '#0ea5e9', 5);
 
-                    const flex = (sinT + 1) * 0.5; // 0 (straight) to 1 (bent)
+                    const flex = (sinT + 1) * 0.5;
                     const hipX = cx - 25, hipY = floorY - 8;
                     const kneeX = hipX + 45 - flex * 15;
                     const kneeY = hipY - 8 - flex * 40;
@@ -944,7 +943,6 @@
                     drawHead(ctx, headX, headY, 12, true);
                     drawLimb(ctx, headX + 10, headY + 4, cx - 20, floorY - 10, '#38bdf8', 8);
 
-                    // Foam roll under knee
                     ctx.fillStyle = '#f59e0b';
                     ctx.beginPath();
                     ctx.arc(cx + 25, floorY - 8, 12, 0, Math.PI * 2);
@@ -959,7 +957,6 @@
                     drawLimb(ctx, kneeX, kneeY, footX, footY, '#f8fafc', 7);
                     drawSneaker(ctx, footX, footY, true);
 
-                    // Hands pressing or massaging patella
                     drawLimb(ctx, cx - 35, floorY - 25, kneeX - 3, kneeY - 8, '#0ea5e9', 5);
                     drawLimb(ctx, cx - 35, floorY - 25, kneeX + 4, kneeY - 8, '#38bdf8', 5);
 
@@ -975,8 +972,8 @@
 
                     const hipY = floorY - 14 - flex * 45;
                     const hipX = cx - 15;
-                    drawLimb(ctx, headX + 10, headY + 2, hipX, hipY, '#38bdf8', 8); // Torso moving
-                    drawLimb(ctx, headX + 15, headY + 6, cx - 40, floorY - 5, '#0ea5e9', 5); // Arm on floor
+                    drawLimb(ctx, headX + 10, headY + 2, hipX, hipY, '#38bdf8', 8);
+                    drawLimb(ctx, headX + 15, headY + 6, cx - 40, floorY - 5, '#0ea5e9', 5);
 
                     const kneeX = cx + 30, kneeY = floorY - 35;
                     const footX = cx + 45, footY = floorY - 4;
@@ -1000,9 +997,8 @@
                     const headX = hipX + 10;
 
                     drawHead(ctx, headX, headY, 12, true);
-                    drawLimb(ctx, headX, headY + 12, hipX, hipY, '#38bdf8', 9); // Torso
+                    drawLimb(ctx, headX, headY + 12, hipX, hipY, '#38bdf8', 9);
 
-                    // Basketball hands in front
                     const handX = hipX + 35, handY = hipY - 15;
                     drawLimb(ctx, headX, headY + 18, handX - 10, handY, '#0ea5e9', 5);
                     drawBall(ctx, handX + 5, handY, 9);
@@ -1017,7 +1013,6 @@
                     drawSneaker(ctx, footX, footY, true);
 
                     if (type === 'spanish_squat') {
-                        // Resistance strap behind knee
                         ctx.strokeStyle = '#ef4444';
                         ctx.lineWidth = 4;
                         ctx.beginPath();
@@ -1037,7 +1032,6 @@
                     drawHead(ctx, headX, headY, 12, true);
                     drawLimb(ctx, headX, headY + 12, cx - 15, floorY - 60, '#38bdf8', 9);
 
-                    // Support leg
                     drawLimb(ctx, cx - 15, floorY - 60, cx - 25, floorY - 4, '#64748b', 6);
                     drawSneaker(ctx, cx - 25, floorY - 4, true);
 
@@ -1050,7 +1044,6 @@
                     drawLimb(ctx, kneeX, kneeY, footX, footY, '#f8fafc', 8);
                     drawSneaker(ctx, footX, footY, true);
 
-                    // Band pulling forward
                     ctx.strokeStyle = '#ef4444';
                     ctx.lineWidth = 4;
                     ctx.beginPath();
@@ -1064,7 +1057,6 @@
                 }
 
                 case 'step_down': {
-                    // Elevated step
                     ctx.fillStyle = '#334155';
                     ctx.fillRect(cx - 30, floorY - 25, 50, 25);
 
@@ -1075,14 +1067,12 @@
                     drawHead(ctx, headX, headY, 12, true);
                     drawLimb(ctx, headX, headY + 12, cx - 10, hipY, '#38bdf8', 8);
 
-                    // Stance leg on step
                     const kneeX = cx - 5 + squat * 5, kneeY = floorY - 45;
                     drawLimb(ctx, cx - 10, hipY, kneeX, kneeY, '#f8fafc', 8);
                     drawKneeJoint(ctx, kneeX, kneeY);
                     drawLimb(ctx, kneeX, kneeY, cx - 10, floorY - 28, '#f8fafc', 8);
                     drawSneaker(ctx, cx - 10, floorY - 28, true);
 
-                    // Free leg descending
                     const freeFootY = floorY - 30 + squat * 26;
                     drawLimb(ctx, cx - 10, hipY, cx + 22, freeFootY, '#64748b', 6);
                     drawSneaker(ctx, cx + 22, freeFootY, true);
@@ -1093,30 +1083,26 @@
                 }
 
                 case 'nordic': {
-                    const lean = (sinT + 1) * 0.5; // 0 to 1 forward
+                    const lean = (sinT + 1) * 0.5;
                     const kneeX = cx - 40, kneeY = floorY - 6;
-                    const angle = 0.2 + lean * 0.7; // angle from vertical
+                    const angle = 0.2 + lean * 0.7;
                     const hipX = kneeX + Math.sin(angle) * 45;
                     const hipY = kneeY - Math.cos(angle) * 45;
                     const headX = hipX + Math.sin(angle) * 35;
                     const headY = hipY - Math.cos(angle) * 35;
 
                     drawHead(ctx, headX, headY, 12, true);
-                    drawLimb(ctx, headX, headY + 10, hipX, hipY, '#38bdf8', 8); // Torso
+                    drawLimb(ctx, headX, headY + 10, hipX, hipY, '#38bdf8', 8);
 
-                    // Arms ready to catch
                     const handX = headX + 18, handY = headY + 18;
                     drawLimb(ctx, headX - 5, headY + 15, handX, handY, '#0ea5e9', 5);
 
-                    // Thigh
                     drawLimb(ctx, kneeX, kneeY, hipX, hipY, '#f8fafc', 8);
                     drawKneeJoint(ctx, kneeX, kneeY);
 
-                    // Feet anchored
                     drawLimb(ctx, kneeX, kneeY, kneeX - 35, floorY - 4, '#f8fafc', 7);
                     drawSneaker(ctx, kneeX - 35, floorY - 4, false);
 
-                    // Fixator weight over feet
                     ctx.fillStyle = '#64748b';
                     ctx.fillRect(kneeX - 45, floorY - 14, 25, 12);
 
@@ -1133,7 +1119,6 @@
                 case 'crossover':
                 case 'dunk':
                 default: {
-                    // Dynamic Standing Athletic Body
                     const jumpPhase = Math.sin(t * 1.5);
                     const isJumping = type === 'jump' || type === 'dunk';
                     const jumpY = isJumping && jumpPhase > 0 ? -jumpPhase * 35 : 0;
@@ -1142,13 +1127,11 @@
                     const bodyY = floorY - 80 + jumpY;
 
                     drawHead(ctx, bodyX, bodyY - 35, 12, true);
-                    drawLimb(ctx, bodyX, bodyY - 24, bodyX, bodyY + 15, '#38bdf8', 9); // Torso
+                    drawLimb(ctx, bodyX, bodyY - 24, bodyX, bodyY + 15, '#38bdf8', 9);
 
-                    // Ball handling
                     if (type === 'dunk') {
                         drawLimb(ctx, bodyX, bodyY - 15, bodyX + 22, bodyY - 45, '#0ea5e9', 5);
                         drawBall(ctx, bodyX + 26, bodyY - 50, 10);
-                        // Basketball hoop target
                         ctx.strokeStyle = '#ef4444';
                         ctx.lineWidth = 4;
                         ctx.strokeRect(cx + 65, floorY - 130, 20, 3);
@@ -1159,7 +1142,6 @@
                         drawLimb(ctx, bodyX, bodyY - 15, bodyX + 15, bodyY - 2, '#0ea5e9', 5);
                     }
 
-                    // Legs
                     const kneeBend = Math.abs(cosT) * 20;
                     const leftKneeX = bodyX - 18, leftKneeY = bodyY + 40 + kneeBend * 0.4;
                     const rightKneeX = bodyX + 18, rightKneeY = bodyY + 40 - kneeBend * 0.2;
@@ -1189,7 +1171,6 @@
                 }
             }
 
-            // Real-time Angle & Biomechanics Overlay
             ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
             ctx.fillRect(10, 10, 115, 32);
             ctx.strokeStyle = 'rgba(255, 107, 53, 0.5)';
@@ -1198,7 +1179,6 @@
             ctx.font = 'bold 13px Inter, sans-serif';
             ctx.fillText(`Угол ROM: ${romAngle}°`, 18, 31);
 
-            // Subtitles update
             const subEl = document.getElementById(`sub-${key}`);
             if (subEl && masterExercises[key]) {
                 const subs = masterExercises[key].subtitles;
@@ -1430,20 +1410,16 @@
         }
 
         /* -------------------------------------------------------------
-           7. INITIALIZATION (POST-LOAD TO ELIMINATE SAFARI SPINNER)
+           7. INSTANT INITIALIZATION ON LOAD
         ------------------------------------------------------------- */
-        window.addEventListener('load', () => {
-            // Instant initial UI update from cached storage or 1
-            const cachedCount = localStorage.getItem('hoophab_real_count');
-            updateCountUI(cachedCount ? parseInt(cachedCount, 10) : 1);
+        document.addEventListener('DOMContentLoaded', () => {
+            // Instant 0ms counter launch
+            initInstantCounter();
 
-            // Render domestic components
+            // Render Core Components
             renderProtocols();
             renderTracker();
             renderExercises();
-
-            // Defer network sync by 800ms so Safari & Yandex cleanly dismiss the page loading bar
-            setTimeout(syncLiveCounter, 800);
         });
     </script>
 </body>
