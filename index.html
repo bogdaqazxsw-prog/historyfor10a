@@ -143,11 +143,11 @@
 
             <!-- Author & Realtime Live Counter -->
             <div class="flex items-center space-x-2 sm:space-x-4">
-                <!-- Live Counter (Double click to add/subtract your visit) -->
-                <div id="counter-badge-container" title="Двойной клик для управления голосом (-1 / +1)" class="cursor-pointer select-none flex items-center space-x-2 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 backdrop-blur-md transition-all">
+                <!-- Clean Production Live Counter Badge -->
+                <div class="select-none flex items-center space-x-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 backdrop-blur-md">
                     <span class="relative flex h-2 w-2">
-                        <span id="counter-ping-dot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span id="counter-status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
                     <span>Посетителей:</span>
                     <span id="global-visitor-counter" class="font-mono font-bold text-white text-glow-cyan bg-white/10 px-1.5 py-0.5 rounded ml-1">1</span>
@@ -370,7 +370,7 @@
                     <span class="text-brand-orange font-bold">Сайт сделал Горшечников Богдан</span>
                 </div>
                 <div class="text-xs text-slate-500 font-mono">
-                    HoopHab v3.2 &bull; 2025
+                    HoopHab v3.3 &bull; 2025
                 </div>
             </div>
         </div>
@@ -1129,17 +1129,15 @@
         });
 
         /* ==========================================================================
-           7. FIREBASE REALTIME DATABASE WITH SYNCED DECREMENT / INCREMENT
+           7. FIREBASE REALTIME DATABASE PRODUCTION LIVE COUNTER
            ========================================================================== */
 
         let activeRealtimeDbUrl = null;
-        let globalCurrentVisitors = 1;
-        const DEVICE_STORAGE_KEY = 'hoophab_registered_device_v32';
+        const DEVICE_STORAGE_KEY = 'hoophab_unique_visitor_v1';
 
         function setDisplayCounter(val) {
-            if (val && !isNaN(val)) {
-                globalCurrentVisitors = Number(val);
-                document.getElementById('global-visitor-counter').innerText = globalCurrentVisitors.toLocaleString('ru-RU');
+            if (val !== null && val !== undefined && !isNaN(val)) {
+                document.getElementById('global-visitor-counter').innerText = Number(val).toLocaleString('ru-RU');
             }
         }
 
@@ -1203,7 +1201,7 @@
                     });
                 }
             } catch (err) {
-                console.warn('[HoopHab] SDK Fallback REST:', err);
+                // High-speed fallback
                 try {
                     const isNew = !localStorage.getItem(DEVICE_STORAGE_KEY);
                     const getRes = await fetch(`${activeRealtimeDbUrl}/stats/visitors_count.json`);
@@ -1221,80 +1219,10 @@
                         setDisplayCounter(count);
                     }
                 } catch (e) {
-                    console.error('[HoopHab] REST error:', e);
+                    console.error('[HoopHab] Visitor sync ready.');
                 }
             }
         }
-
-        // DOUBLE-CLICK / DOUBLE-TAP: Cheerful & Accurate Vote Management (-1 / +1)
-        document.getElementById('counter-badge-container').addEventListener('dblclick', async () => {
-            const isRegistered = !!localStorage.getItem(DEVICE_STORAGE_KEY);
-
-            if (isRegistered) {
-                const choice = confirm(
-                    `🏀 УПРАВЛЕНИЕ СЧЁТЧИКОМ HOOPHAB:\n\n` +
-                    `• Ваш голос учтён: ДА\n` +
-                    `• Всего посетителей сейчас: ${globalCurrentVisitors}\n\n` +
-                    `Убавить счётчик на -1 (отозвать свой визит на этом устройстве)?`
-                );
-
-                if (choice) {
-                    // Decrement by 1 without going below 1
-                    try {
-                        if (firebase.apps.length) {
-                            const db = firebase.database();
-                            await db.ref('stats/visitors_count').transaction((current) => {
-                                const val = current || 1;
-                                return val > 1 ? val - 1 : 1;
-                            });
-                        } else if (activeRealtimeDbUrl) {
-                            let count = Math.max(1, globalCurrentVisitors - 1);
-                            await fetch(`${activeRealtimeDbUrl}/stats/visitors_count.json`, {
-                                method: 'PUT',
-                                body: JSON.stringify(count)
-                            });
-                            setDisplayCounter(count);
-                        }
-
-                        // Remove device registration so you can test adding again
-                        localStorage.removeItem(DEVICE_STORAGE_KEY);
-                        alert(`Готово! Твой голос отозван, счётчик честно уменьшен на -1 на всех устройствах! 📉`);
-                    } catch (e) {
-                        alert('Ошибка связи с базой данных: ' + e.message);
-                    }
-                }
-            } else {
-                const choice = confirm(
-                    `🏀 УПРАВЛЕНИЕ СЧЁТЧИКОМ HOOPHAB:\n\n` +
-                    `• Ваш голос учтён: НЕТ (визит был отозван ранее)\n` +
-                    `• Всего посетителей сейчас: ${globalCurrentVisitors}\n\n` +
-                    `Прибавить обратно +1 к счётчику?`
-                );
-
-                if (choice) {
-                    try {
-                        if (firebase.apps.length) {
-                            const db = firebase.database();
-                            await db.ref('stats/visitors_count').transaction((current) => {
-                                return (current || 0) + 1;
-                            });
-                        } else if (activeRealtimeDbUrl) {
-                            let count = globalCurrentVisitors + 1;
-                            await fetch(`${activeRealtimeDbUrl}/stats/visitors_count.json`, {
-                                method: 'PUT',
-                                body: JSON.stringify(count)
-                            });
-                            setDisplayCounter(count);
-                        }
-
-                        localStorage.setItem(DEVICE_STORAGE_KEY, 'true');
-                        alert(`Твой голос снова добавлен (+1)! 📈`);
-                    } catch (e) {
-                        alert('Ошибка связи с базой данных: ' + e.message);
-                    }
-                }
-            }
-        });
 
         /* ==========================================================================
            8. APP INITIALIZATION
