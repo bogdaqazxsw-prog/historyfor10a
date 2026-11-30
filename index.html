@@ -16,6 +16,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -72,22 +76,22 @@
             box-shadow: 0 0 20px rgba(255, 107, 53, 0.45);
         }
 
-        /* Fast Lightweight Section Backgrounds */
+        /* Section Backgrounds - Natural Basketball Courts */
         .bg-hero-natural {
-            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.95)), 
-                        url('https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=720&q=60') center/cover no-repeat;
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0.95)), 
+                        url('https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1080&q=70') center/cover no-repeat;
         }
         .bg-courses-natural {
             background: linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.88)), 
-                        url('https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=720&q=60') center/cover no-repeat;
+                        url('https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=1080&q=70') center/cover no-repeat;
         }
         .bg-tracker-natural {
             background: linear-gradient(to bottom, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.95)), 
-                        url('https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=720&q=60') center/cover no-repeat;
+                        url('https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=1080&q=70') center/cover no-repeat;
         }
         .bg-video-natural {
             background: linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.98)), 
-                        url('https://images.unsplash.com/photo-1574623452334-1e0ac2b3ccb4?auto=format&fit=crop&w=720&q=60') center/cover no-repeat;
+                        url('https://images.unsplash.com/photo-1574623452334-1e0ac2b3ccb4?auto=format&fit=crop&w=1080&q=70') center/cover no-repeat;
         }
 
         /* Sliders */
@@ -121,7 +125,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-orange-500 selection:text-white">
 
-    <!-- Top Author Header with Instant Zero-Lag Indicator -->
+    <!-- Top Author Header with Live Firebase Counter -->
     <header class="sticky top-0 z-50 ios-glass border-b border-white/10 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -135,14 +139,14 @@
                 </span>
             </div>
 
-            <!-- Modern Sports Activity Indicator (Loads in 0.01 sec) -->
+            <!-- Firebase Live Counter Badge -->
             <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-900/70 border border-white/10 shadow-inner">
                 <span class="relative flex h-2 w-2">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span class="text-[11px] sm:text-xs text-slate-300 font-medium whitespace-nowrap">Визиты:</span>
-                <span id="global-visitor-counter" class="text-[11px] sm:text-xs font-bold text-emerald-400 font-mono tracking-wider">1</span>
+                <span class="text-[11px] sm:text-xs text-slate-300 font-medium whitespace-nowrap">Посетителей:</span>
+                <span id="global-visitor-counter" class="text-[11px] sm:text-xs font-bold text-emerald-400 font-mono tracking-wider transition-all duration-300">1</span>
             </div>
         </div>
     </header>
@@ -628,8 +632,21 @@
         let animClock = {};
 
         /* -------------------------------------------------------------
-           4. ZERO-LAG BEACON COUNTER (NO BROWSER SPINNER LOCK)
+           4. FIREBASE REALTIME WEBSOCKET COUNTER
         ------------------------------------------------------------- */
+        const firebaseConfig = {
+            apiKey: "AIzaSyB7_2JMtXf2NEAgWjTo1-liFBLL01tsI_c",
+            authDomain: "huesos-94382.firebaseapp.com",
+            projectId: "huesos-94382",
+            storageBucket: "huesos-94382.firebasestorage.app",
+            messagingSenderId: "192696679427",
+            appId: "1:192696679427:web:9dddc84574c81def46e236",
+            measurementId: "G-X9EL9JPWHG",
+            // Standard US default. If you chose Europe/Belgium, change to:
+            // "https://huesos-94382-default-rtdb.europe-west1.firebasedatabase.app"
+            databaseURL: "https://huesos-94382-default-rtdb.firebaseio.com"
+        };
+
         function updateCounterDisplay(num) {
             const el = document.getElementById('global-visitor-counter');
             if (el) {
@@ -637,47 +654,45 @@
             }
         }
 
-        function initZeroLagIndicator() {
-            // STEP 1: Instant local count from memory or 1 (Zero delay)
-            const deviceRegistered = localStorage.getItem('hoophab_unique_user');
-            let currentLocalCount = parseInt(localStorage.getItem('hoophab_display_count') || '1', 10);
+        function initFirebaseCounter() {
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                const db = firebase.database();
+                const visitsRef = db.ref('stats/visitors_count');
 
-            if (!deviceRegistered) {
-                // If it's a completely new device, count it ONCE
-                currentLocalCount += 1;
-                localStorage.setItem('hoophab_unique_user', 'true');
-                localStorage.setItem('hoophab_display_count', currentLocalCount);
-            }
-            updateCounterDisplay(currentLocalCount);
+                // Instant UI render from local cache if exists
+                const cached = localStorage.getItem('hoophab_fb_val');
+                if (cached) {
+                    updateCounterDisplay(cached);
+                }
 
-            // STEP 2: Background Sync without holding mobile browser loading bar
-            const targetUrl = 'https://api.counterapi.dev/v1/hoophab_sync_prod/visits/' + (deviceRegistered ? '' : 'up');
-
-            // Use sendBeacon if available: executes at OS level, never hangs Safari/Yandex!
-            if (navigator.sendBeacon && !deviceRegistered) {
-                try {
-                    navigator.sendBeacon(targetUrl);
-                } catch (e) {}
-            }
-
-            // Quick background fetch with strict 700ms cutoff
-            const controller = new AbortController();
-            const tid = setTimeout(() => controller.abort(), 700);
-
-            fetch(targetUrl, { signal: controller.signal, cache: 'no-store', mode: 'cors' })
-                .then(res => res.json())
-                .then(data => {
-                    clearTimeout(tid);
-                    if (data && typeof data.count === 'number' && data.count > 0) {
-                        const verified = Math.max(data.count, currentLocalCount);
-                        localStorage.setItem('hoophab_display_count', verified);
-                        updateCounterDisplay(verified);
+                // Live Realtime WebSocket listener (Reacts on all screens simultaneously)
+                visitsRef.on('value', (snapshot) => {
+                    const count = snapshot.val();
+                    if (count !== null && count !== undefined) {
+                        localStorage.setItem('hoophab_fb_val', count);
+                        updateCounterDisplay(count);
                     }
-                })
-                .catch(() => {
-                    clearTimeout(tid);
-                    // If network times out, keep clean local count without freezing the screen
+                }, (error) => {
+                    console.warn("Firebase Read Notice:", error.message);
                 });
+
+                // Unique device registration logic (Only increments once per physical device)
+                const isRegistered = localStorage.getItem('hoophab_device_registered_final');
+                if (!isRegistered) {
+                    visitsRef.transaction((currentValue) => {
+                        return (currentValue || 0) + 1;
+                    }).then(() => {
+                        localStorage.setItem('hoophab_device_registered_final', 'true');
+                    }).catch(err => {
+                        console.warn("Transaction Notice:", err.message);
+                    });
+                }
+            } catch (err) {
+                console.error("Firebase Initialization Error:", err);
+            }
         }
 
         /* -------------------------------------------------------------
@@ -1367,16 +1382,16 @@
         }
 
         /* -------------------------------------------------------------
-           7. INSTANT DOM INITIALIZATION
+           7. PAGE INITIALIZATION
         ------------------------------------------------------------- */
         document.addEventListener('DOMContentLoaded', () => {
-            // Instant indicator launch
-            initZeroLagIndicator();
-
-            // Render domestic components
+            // Render interactive app components
             renderProtocols();
             renderTracker();
             renderExercises();
+
+            // Connect Firebase Realtime Counter
+            initFirebaseCounter();
         });
     </script>
 </body>
