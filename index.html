@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Реабилитация колена и бедра в баскетболе | Сайт сделал Горшечников Богдан</title>
+    <title>Реабилитация колена и бедра в баскетболе | Автор: Горшечников Богдан</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,11 +12,11 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: {
-                            orange: '#FF5722',
-                            amber: '#FF7A00',
-                            pureBlack: '#000000',
-                            night: '#070709',
+                        bb: {
+                            ball: '#FF6B00',
+                            pitch: '#000000',
+                            card: 'rgba(255, 255, 255, 0.06)',
+                            cardHover: 'rgba(255, 255, 255, 0.12)',
                             cyan: '#00E5FF'
                         }
                     },
@@ -29,105 +29,123 @@
         }
     </script>
 
-    <!-- FontAwesome 6 Icons -->
+    <!-- Иконки FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- Google Fonts -->
+    <!-- Шрифты Google -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 
-    <!-- Firebase App & Realtime Database SDK (Compat v9) -->
+    <!-- Firebase SDK для счетчика посетителей -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
     <style>
-        /* ==========================================================================
-           APPLE LIQUID GLASS (Беловатый ликвид гласс на глубоком чёрном)
-           ========================================================================== */
-        
-        body {
+        /* БАЗОВЫЙ ЧЕРНЫЙ ФОН И СКРОЛЛ */
+        html, body {
             background-color: #000000;
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(255, 87, 34, 0.12) 0%, transparent 50%),
-                radial-gradient(circle at 10% 40%, rgba(255, 255, 255, 0.03) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(255, 87, 34, 0.08) 0%, transparent 50%);
-            background-attachment: fixed;
+            color: #FFFFFF;
+            overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Премиальная стеклянная панель с беловатым жидким отливом */
-        .liquid-glass-panel {
+        /* ЗАФИКСИРОВАННЫЙ БАСКЕТБОЛЬНЫЙ ФОН (ОСТАЕТСЯ НА МЕСТЕ ПРИ СКРОЛЛЕ) */
+        .fixed-court-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -10;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .fixed-court-backdrop img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: brightness(0.28) contrast(1.2);
+        }
+
+        .fixed-court-backdrop .court-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.95) 100%);
+        }
+
+        /* БЕЛОВАТЫЙ APPLE LIQUID GLASS */
+        .liquid-panel {
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
             backdrop-filter: blur(28px) saturate(190%);
             -webkit-backdrop-filter: blur(28px) saturate(190%);
             border: 1px solid rgba(255, 255, 255, 0.22);
             box-shadow: 
                 inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
-                inset 0 -1px 1px 0 rgba(0, 0, 0, 0.3),
-                0 20px 50px -10px rgba(0, 0, 0, 0.8);
+                inset 0 -1px 1px 0 rgba(0, 0, 0, 0.4),
+                0 20px 50px rgba(0, 0, 0, 0.85);
         }
 
-        /* Стеклянные карточки (Беловатый глянцевый оттенок) */
-        .liquid-glass-card {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 100%);
+        .liquid-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
             backdrop-filter: blur(20px) saturate(180%);
             -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             box-shadow: 
                 inset 0 1px 1px 0 rgba(255, 255, 255, 0.25),
-                0 10px 30px -5px rgba(0, 0, 0, 0.7);
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+                0 10px 30px rgba(0, 0, 0, 0.7);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .liquid-glass-card:hover {
+        .liquid-card:hover {
             background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
-            border-color: rgba(255, 255, 255, 0.35);
-            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
             box-shadow: 
-                inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
-                0 16px 36px -6px rgba(255, 87, 34, 0.25);
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
+                0 15px 35px rgba(0, 0, 0, 0.9);
         }
 
-        /* Навигационная полоса */
-        .liquid-glass-nav {
-            background: rgba(5, 5, 5, 0.75);
-            backdrop-filter: blur(30px) saturate(200%);
-            -webkit-backdrop-filter: blur(30px) saturate(200%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: inset 0 -1px 0 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.8);
+        .liquid-nav {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(30px) saturate(190%);
+            -webkit-backdrop-filter: blur(30px) saturate(190%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
         }
 
-        /* Выделение видеокарточки при переходе из трекера */
+        /* ПОДСВЕТКА КАРТОЧКИ ПРИ ПЕРЕХОДЕ ИЗ ЧЕКЛИСТА */
         @keyframes pulseHighlight {
-            0% { box-shadow: 0 0 0 0 rgba(255, 87, 34, 0.8); border-color: rgba(255, 87, 34, 1); }
-            50% { box-shadow: 0 0 30px 8px rgba(255, 87, 34, 0.6); border-color: rgba(255, 87, 34, 1); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 87, 34, 0); border-color: rgba(255, 255, 255, 0.16); }
+            0% { border-color: rgba(255, 255, 255, 1); box-shadow: 0 0 25px 6px rgba(255, 255, 255, 0.5); }
+            50% { border-color: #00E5FF; box-shadow: 0 0 35px 8px rgba(0, 229, 255, 0.6); }
+            100% { border-color: rgba(255, 255, 255, 0.18); box-shadow: none; }
         }
 
         .highlight-video-card {
             animation: pulseHighlight 2.5s ease-out;
         }
 
-        /* Стилизованные ползунки */
+        /* ПОЛЗУНКИ СТИЛЯ APPLE */
         input[type=range] {
             -webkit-appearance: none;
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.15);
             border-radius: 9999px;
-            height: 7px;
+            height: 6px;
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
             height: 22px;
             width: 22px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #FF6D00, #FF5722);
+            background: #FFFFFF;
             cursor: pointer;
-            box-shadow: 0 0 14px rgba(255, 87, 34, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.6);
-            border: 2px solid #FFFFFF;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 8px rgba(255, 255, 255, 0.5);
+            border: 2px solid rgba(0, 0, 0, 0.3);
         }
 
-        /* Кастомный тонкий скроллбар */
+        /* КАСТОМНЫЙ СКРОЛЛ */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -136,298 +154,322 @@
             background: #000000;
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.25);
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #FF5722;
+            background: rgba(255, 255, 255, 0.5);
         }
     </style>
 </head>
-<body class="text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-brand-orange selection:text-white">
+<body class="font-sans antialiased selection:bg-white selection:text-black">
 
-    <!-- TOP BAR (Фиксированная навигация) -->
-    <header class="fixed top-0 left-0 right-0 z-50 liquid-glass-nav transition-all">
-        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <!-- ФИКСИРОВАННЫЙ БАСКЕТБОЛЬНЫЙ ФОН: КОРТ, КОЛЬЦО, СЕТКА И МЯЧ -->
+    <div class="fixed-court-backdrop">
+        <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=2090&auto=format&fit=crop" alt="Баскетбольная площадка">
+        <div class="court-overlay"></div>
+    </div>
+
+    <!-- ВЕРХНЯЯ СТЕКЛЯННАЯ ПАНЕЛЬ -->
+    <header class="fixed top-0 left-0 right-0 z-50 liquid-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             
-            <!-- Авторский бренд вместо HoopHab -->
-            <a href="#hero" class="flex items-center space-x-2.5 group">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-orange to-brand-amber flex items-center justify-center shadow-lg shadow-brand-orange/40 group-hover:scale-105 transition-transform flex-shrink-0 border border-white/20">
-                    <i class="fa-solid fa-basketball text-white text-base"></i>
+            <!-- Логотип автора -->
+            <a href="#hero" class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center border border-white/20 shadow-sm">
+                    <!-- Оранжевый оставлен строго для баскетбольного мяча -->
+                    <i class="fa-solid fa-basketball text-bb-ball text-base"></i>
                 </div>
                 <div class="flex flex-col">
-                    <span class="font-display font-black text-xs sm:text-sm md:text-base tracking-tight text-white group-hover:text-brand-orange transition-colors uppercase leading-none">
+                    <span class="font-display font-black text-xs sm:text-sm md:text-base tracking-tight text-white uppercase leading-none">
                         Сайт сделал Горшечников Богдан
                     </span>
-                    <span class="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">Баскетбольная реабилитация 24/7</span>
+                    <span class="text-[10px] text-slate-400 font-medium tracking-wider mt-0.5">Баскетбольная реабилитация 24/7</span>
                 </div>
             </a>
 
             <!-- Живой счётчик посетителей -->
-            <div class="flex items-center space-x-2">
-                <div class="flex items-center space-x-2 bg-white/10 hover:bg-white/15 border border-white/20 px-3 py-1.5 rounded-full text-xs font-medium text-slate-200 backdrop-blur-md shadow-sm">
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <span class="hidden xs:inline text-slate-300">Посетителей:</span>
-                    <span id="global-visitor-counter" class="font-mono font-bold text-white bg-black/40 px-2 py-0.5 rounded border border-white/10">1</span>
-                </div>
+            <div class="flex items-center space-x-2 bg-white/10 border border-white/20 px-3 py-1.5 rounded-full text-xs font-medium text-slate-200">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span class="hidden sm:inline text-slate-300">Посетителей:</span>
+                <span id="global-visitor-counter" class="font-mono font-bold text-white bg-black/50 px-2 py-0.5 rounded border border-white/10">1</span>
             </div>
 
         </div>
     </header>
 
-    <!-- HERO SECTION (Натуральное фото корта + Чистый Liquid Glass) -->
-    <section id="hero" class="relative min-h-[92vh] flex items-center justify-center pt-24 pb-12 px-4 overflow-hidden">
-        
-        <!-- Аутентичный баскетбольный корт на фоне -->
-        <div class="absolute inset-0 z-0">
-            <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=2090&auto=format&fit=crop" 
-                 alt="Basketball Court" 
-                 class="w-full h-full object-cover object-center filter brightness-45 contrast-125 scale-105">
-            <!-- Плавный градиент в глубокий чёрный цвет -->
-            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent"></div>
-            <div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black"></div>
-        </div>
-
+    <!-- ГЛАВНЫЙ ЭКРАН -->
+    <section id="hero" class="relative min-h-[85vh] flex items-center justify-center pt-24 pb-10 px-4">
         <div class="relative z-10 max-w-4xl mx-auto text-center space-y-6">
             
-            <!-- Стеклянный статус-бейдж -->
-            <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full liquid-glass-card border-brand-orange/40 text-brand-orange text-xs sm:text-sm font-semibold tracking-wide uppercase">
-                <i class="fa-solid fa-shield-halved text-brand-orange"></i>
-                <span>Индивидуальные протоколы восстановления</span>
+            <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full liquid-card text-slate-200 text-xs sm:text-sm font-semibold tracking-wide uppercase">
+                <i class="fa-solid fa-basketball text-bb-ball text-xs"></i>
+                <span>Индивидуальные протоколы возвращения в игру</span>
             </div>
 
-            <h1 class="text-3xl sm:text-5xl md:text-7xl font-display font-black tracking-tight text-white leading-tight">
-                ВЕРНИ СВОЙ <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange via-orange-400 to-amber-400">ПРЫЖОК</span>
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-display font-black tracking-tight text-white leading-tight">
+                ВЕРНИ СВОЙ <span class="text-white border-b-2 border-white/40 pb-0.5">ПРЫЖОК</span>
             </h1>
 
-            <p class="text-sm sm:text-lg md:text-xl text-slate-300 max-w-2xl mx-auto font-normal leading-relaxed px-2">
-                Доказательная база ЛФК для баскетболистов: восстановление после переломов бедра, травм чашечки, разрывов связок и менисков с анимированным контролем биомеханики.
+            <p class="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto font-normal leading-relaxed">
+                Пошаговый ежедневный план тренировок с постепенным нарастанием нагрузки. Комплексы для переломов бедра, травм чашечки, разрывов крестообразных связок и менисков с контролем углов сустава.
             </p>
 
-            <!-- Кнопки действий -->
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4 w-full max-w-md mx-auto sm:max-w-none">
-                <a href="#courses" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-orange to-brand-amber text-white font-bold text-sm sm:text-base shadow-xl shadow-brand-orange/40 hover:scale-105 active:scale-95 transition-all text-center flex items-center justify-center space-x-2 border border-white/20">
-                    <i class="fa-solid fa-notes-medical"></i>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 w-full max-w-md mx-auto sm:max-w-none">
+                <a href="#courses" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-white text-black font-extrabold text-sm sm:text-base hover:bg-slate-200 active:scale-95 transition-all text-center flex items-center justify-center space-x-2 shadow-lg">
+                    <i class="fa-solid fa-list-check"></i>
                     <span>Выбрать протокол травмы</span>
                 </a>
-                <a href="#tracker" class="w-full sm:w-auto px-8 py-4 rounded-2xl liquid-glass-card text-white font-semibold text-sm sm:text-base hover:bg-white/10 active:scale-95 transition-all text-center flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-calendar-check text-brand-cyan"></i>
-                    <span>Дневной трекер</span>
+                <a href="#tracker" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl liquid-card text-white font-semibold text-sm sm:text-base hover:bg-white/15 active:scale-95 transition-all text-center flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-calendar-days text-bb-cyan"></i>
+                    <span>План по дням</span>
                 </a>
             </div>
 
-            <!-- Сетка преимуществ (Беловатый ликвид-гласс) -->
+            <!-- Информационные плашки -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 max-w-3xl mx-auto">
-                <div class="liquid-glass-card p-3.5 rounded-2xl text-center">
-                    <div class="text-xl sm:text-2xl font-black text-brand-orange">8</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">Видов травм</div>
+                <div class="liquid-card p-3 rounded-2xl text-center">
+                    <div class="text-xl sm:text-2xl font-black text-white">8</div>
+                    <div class="text-[11px] text-slate-300">Травм сустава</div>
                 </div>
-                <div class="liquid-glass-card p-3.5 rounded-2xl text-center">
-                    <div class="text-xl sm:text-2xl font-black text-brand-cyan">3 Фазы</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">От гипса до данка</div>
+                <div class="liquid-card p-3 rounded-2xl text-center">
+                    <div class="text-xl sm:text-2xl font-black text-white">30 Дней</div>
+                    <div class="text-[11px] text-slate-300">План прогрессии</div>
                 </div>
-                <div class="liquid-glass-card p-3.5 rounded-2xl text-center">
-                    <div class="text-xl sm:text-2xl font-black text-emerald-400">100%</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">2D Биомеханика</div>
+                <div class="liquid-card p-3 rounded-2xl text-center">
+                    <div class="text-xl sm:text-2xl font-black text-bb-cyan">3 Фазы</div>
+                    <div class="text-[11px] text-slate-300">Плавный рост силы</div>
                 </div>
-                <div class="liquid-glass-card p-3.5 rounded-2xl text-center">
-                    <div class="text-xl sm:text-2xl font-black text-amber-400">ROM</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">Углы сгибания</div>
+                <div class="liquid-card p-3 rounded-2xl text-center">
+                    <div class="text-xl sm:text-2xl font-black text-white">ROM</div>
+                    <div class="text-[11px] text-slate-300">Контроль сгибания</div>
                 </div>
             </div>
 
         </div>
     </section>
 
-    <!-- СЕКЦИЯ 8 ПРОТОКОЛОВ ТРАВМ -->
-    <section id="courses" class="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="text-center max-w-3xl mx-auto mb-10 space-y-2">
-            <h2 class="text-2xl sm:text-4xl font-display font-extrabold text-white">
-                Протоколы <span class="text-brand-orange">колена и бедра</span>
+    <!-- СЕКЦИЯ: 8 ПРОТОКОЛОВ ТРАВМ -->
+    <section id="courses" class="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-8 space-y-2">
+            <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-white">
+                Протоколы восстановления
             </h2>
-            <p class="text-xs sm:text-base text-slate-400">
-                Выберите диагноз: чеклист и комплекс упражнений автоматически перестроятся под выбранную травму.
+            <p class="text-xs sm:text-sm text-slate-400">
+                Нажмите на свой диагноз — система мгновенно перестроит календарный 30-дневный план и набор упражнений под вашу травму.
             </p>
         </div>
 
-        <!-- Сетка 8 курсов -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="courses-grid">
-            <!-- Генерация через JS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="courses-grid">
+            <!-- Карточки генерируются скриптом -->
         </div>
     </section>
 
-    <!-- ДНЕВНОЙ ТРЕКЕР РЕАБИЛИТАЦИИ -->
-    <section id="tracker" class="py-14 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        <div class="liquid-glass-panel p-5 sm:p-8 rounded-3xl relative overflow-hidden">
+    <!-- СЕКЦИЯ: ИНДИВИДУАЛЬНЫЙ ПЛАН ТРЕНИРОВОК ПО ДНЯМ -->
+    <section id="tracker" class="py-12 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div class="liquid-panel p-5 sm:p-8 rounded-3xl relative">
             
+            <!-- Заголовок плана -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/15">
                 <div>
-                    <div class="flex items-center space-x-2 text-brand-orange text-xs font-bold uppercase tracking-wider mb-1">
-                        <i class="fa-solid fa-fire"></i>
-                        <span>Дневной дневник игрока</span>
+                    <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-calendar-check text-bb-cyan"></i>
+                        <span>Календарь постепенной нагрузки</span>
                     </div>
-                    <h3 class="text-xl sm:text-3xl font-display font-black text-white" id="tracker-course-title">
+                    <h3 class="text-lg sm:text-2xl font-display font-black text-white" id="tracker-course-title">
                         Протокол: Перелом бедренной кости
                     </h3>
                 </div>
-                
-                <!-- Серия дней (Streak) -->
-                <div class="flex items-center space-x-3 bg-white/10 border border-white/20 px-4 py-2.5 rounded-2xl w-fit">
-                    <div class="w-9 h-9 rounded-xl bg-brand-orange/20 text-brand-orange flex items-center justify-center font-bold text-base border border-brand-orange/40">
-                        <i class="fa-solid fa-bolt"></i>
+
+                <!-- Текущая серия -->
+                <div class="flex items-center space-x-3 bg-white/10 border border-white/20 px-4 py-2 rounded-2xl w-fit">
+                    <div class="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-fire"></i>
                     </div>
                     <div>
-                        <div class="text-[10px] text-slate-400 uppercase tracking-wider">Серия дней</div>
-                        <div class="text-base font-black text-white font-mono" id="streak-counter">3 дня подряд</div>
+                        <div class="text-[10px] text-slate-400 uppercase">Серия тренировок</div>
+                        <div class="text-sm font-black text-white font-mono" id="streak-counter">3 дня подряд</div>
                     </div>
+                </div>
+            </div>
+
+            <!-- ИНТЕРАКТИВНЫЙ ВЫБОР ДНЯ С ПРОГРЕССИЕЙ НАГРУЗКИ -->
+            <div class="my-6 p-4 rounded-2xl liquid-card space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">Выбранный день реабилитации</span>
+                        <div class="text-xl sm:text-2xl font-black text-white flex items-center space-x-2">
+                            <span id="selected-day-label">День 1 из 30</span>
+                            <span id="selected-phase-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-slate-200">
+                                Фаза 1
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки переключения дня -->
+                    <div class="flex items-center space-x-1.5">
+                        <button onclick="changeDay(-1)" class="w-9 h-9 rounded-xl liquid-card hover:bg-white/20 active:scale-95 flex items-center justify-center text-white text-xs border border-white/20">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button onclick="changeDay(1)" class="w-9 h-9 rounded-xl liquid-card hover:bg-white/20 active:scale-95 flex items-center justify-center text-white text-xs border border-white/20">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Быстрые плашки дней (1-30) -->
+                <div class="flex items-center space-x-2 overflow-x-auto pb-2 pt-1" id="days-carousel">
+                    <!-- Заполняется через JS -->
+                </div>
+
+                <!-- Фокус дня (описание постепенного усложнения) -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-start space-x-2.5">
+                    <i class="fa-solid fa-circle-info text-bb-cyan mt-0.5 flex-shrink-0"></i>
+                    <p id="day-focus-description">
+                        Задачи дня: устранение застоя, безопасная разработка сгибания, базовый тонус без перегрузки сустава.
+                    </p>
                 </div>
             </div>
 
             <!-- Ползунки ROM и Боли (Apple Sliders) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 my-6">
-                <!-- ROM Angle -->
-                <div class="liquid-glass-card p-4 sm:p-5 rounded-2xl space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+                <!-- ROM Угол -->
+                <div class="liquid-card p-4 rounded-2xl space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center">
-                            <i class="fa-solid fa-arrows-spin text-brand-cyan mr-2"></i> Угол сгибания (ROM)
+                            <i class="fa-solid fa-arrows-spin text-bb-cyan mr-2"></i> Угол сгибания (ROM)
                         </span>
-                        <span class="font-mono text-lg font-black text-brand-cyan" id="rom-value-display">95°</span>
+                        <span class="font-mono text-base font-black text-bb-cyan" id="rom-value-display">95°</span>
                     </div>
                     <input type="range" min="0" max="145" value="95" id="rom-slider" class="w-full">
                     <div class="flex justify-between text-[10px] text-slate-400">
                         <span>0° (Разгибание)</span>
                         <span>90° (Прямой угол)</span>
-                        <span>145° (Баскетбольный присед)</span>
+                        <span>145° (Присед)</span>
                     </div>
                 </div>
 
-                <!-- Pain Scale VAS -->
-                <div class="liquid-glass-card p-4 sm:p-5 rounded-2xl space-y-3">
+                <!-- Шкала боли VAS -->
+                <div class="liquid-card p-4 rounded-2xl space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center">
-                            <i class="fa-solid fa-heart-pulse text-rose-500 mr-2"></i> Уровень боли (VAS 0–10)
+                            <i class="fa-solid fa-heart-pulse text-rose-400 mr-2"></i> Уровень боли (VAS)
                         </span>
-                        <span class="font-mono text-lg font-black text-rose-400" id="pain-value-display">2 / 10</span>
+                        <span class="font-mono text-base font-black text-rose-400" id="pain-value-display">2 / 10</span>
                     </div>
                     <input type="range" min="0" max="10" value="2" id="pain-slider" class="w-full">
                     <div class="flex justify-between text-[10px] text-slate-400">
-                        <span>0 (Без боли)</span>
-                        <span>4 (Норма при ЛФК)</span>
+                        <span>0 (Комфорт)</span>
+                        <span>4 (Допустимо)</span>
                         <span>10 (Острая боль)</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Чеклист упражнений -->
-            <div class="space-y-4 pt-2">
+            <!-- ЧЕКЛИСТ УПРАЖНЕНИЙ НА ВЫБРАННЫЙ ДЕНЬ (4-5 ШТУК) -->
+            <div class="space-y-3 pt-2">
                 <div class="flex items-center justify-between">
-                    <h4 class="text-base sm:text-lg font-bold text-white flex items-center space-x-2">
-                        <i class="fa-solid fa-list-check text-brand-orange"></i>
-                        <span>Чеклист задач на сегодня</span>
+                    <h4 class="text-sm sm:text-base font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-clipboard-check text-slate-300"></i>
+                        <span>Задачи на сегодня (4–5 упражнений)</span>
                     </h4>
-                    <span class="text-xs font-mono font-bold text-brand-cyan" id="progress-percent">0% Выполнено</span>
+                    <span class="text-xs font-mono font-bold text-bb-cyan" id="progress-percent">0% Выполнено</span>
                 </div>
 
-                <!-- Прогресс бар -->
-                <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden border border-white/20">
-                    <div id="tracker-progress-bar" class="h-full bg-gradient-to-r from-brand-orange via-orange-400 to-amber-400 transition-all duration-500 rounded-full shadow-lg" style="width: 0%"></div>
+                <!-- Прогресс дня -->
+                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden border border-white/20">
+                    <div id="tracker-progress-bar" class="h-full bg-white transition-all duration-300 rounded-full" style="width: 0%"></div>
                 </div>
 
-                <!-- Контейнер задач чеклиста -->
-                <div class="space-y-2.5 pt-2" id="checklist-items">
-                    <!-- Генерация через JS -->
+                <!-- Контейнер задач на день -->
+                <div class="space-y-2 pt-2" id="checklist-items">
+                    <!-- Заполняется через JS -->
                 </div>
             </div>
 
         </div>
     </section>
 
-    <!-- БИОМЕХАНИКА И АНИМИРОВАННЫЕ ВИДЕО -->
-    <section id="exercises" class="py-14 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <!-- СЕКЦИЯ: ВИДЕОБИБЛИОТЕКА И 2D БИОМЕХАНИКА -->
+    <section id="exercises" class="py-12 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div class="text-center max-w-3xl mx-auto mb-8 space-y-2">
-            <h2 class="text-2xl sm:text-4xl font-display font-extrabold text-white">
-                Анимированная биомеханика <span class="text-brand-orange">ЛФК</span>
+            <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-white">
+                Биомеханика упражнений
             </h2>
-            <p class="text-xs sm:text-base text-slate-400">
-                Точные 2D-симуляции упражнений с полным человечком, углами амплитуды (ROM) и контролем техники без лагов видео.
+            <p class="text-xs sm:text-sm text-slate-400">
+                2D-симуляции движений атлета: контроль траектории, удержание сустава и работа с мячом без зависаний видео.
             </p>
         </div>
 
-        <!-- Вкладки 3 Фаз (Только Фаза 1, Фаза 2, Фаза 3) -->
+        <!-- Переключатели 3 Фаз (Строго Фаза 1, Фаза 2, Фаза 3) -->
         <div class="flex items-center justify-center space-x-2 sm:space-x-3 mb-8 overflow-x-auto pb-2 px-2">
-            <button onclick="setPhaseFilter('phase1')" id="tab-phase1" class="phase-tab-btn px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-brand-orange text-white shadow-lg shadow-brand-orange/40 flex-shrink-0 border border-white/20">
-                Фаза 1: Острая (0–4 нед.)
+            <button onclick="setPhaseFilter('phase1')" id="tab-phase1" class="phase-tab-btn px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-white text-black shadow-lg flex-shrink-0">
+                Фаза 1: Острая (Дни 1–10)
             </button>
             <button onclick="setPhaseFilter('phase2')" id="tab-phase2" class="phase-tab-btn px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-white/10 text-slate-300 hover:bg-white/15 flex-shrink-0 border border-white/10">
-                Фаза 2: Сила (4–12 нед.)
+                Фаза 2: Сила (Дни 11–20)
             </button>
             <button onclick="setPhaseFilter('phase3')" id="tab-phase3" class="phase-tab-btn px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-white/10 text-slate-300 hover:bg-white/15 flex-shrink-0 border border-white/10">
-                Фаза 3: Плиометрика & Корт
+                Фаза 3: Плиометрика (Дни 21–30)
             </button>
         </div>
 
-        <!-- Сетка карточек с Canvas плеерами -->
+        <!-- Сетка видео-карточек с Canvas -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="exercise-cards-grid">
-            <!-- Генерация через JS -->
+            <!-- Заполняется через JS -->
         </div>
     </section>
 
-    <!-- FOOTER (Сайт сделал Горшечников Богдан) -->
-    <footer class="border-t border-white/15 py-12 px-4 bg-black/90 backdrop-blur-2xl">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+    <!-- ПОДВАЛ САЙТА -->
+    <footer class="border-t border-white/15 py-10 px-4 bg-black/90 backdrop-blur-2xl">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
             <div class="space-y-1">
-                <div class="flex items-center justify-center md:justify-start space-x-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-brand-orange flex items-center justify-center text-white text-sm shadow-md border border-white/20">
+                <div class="flex items-center justify-center md:justify-start space-x-2">
+                    <div class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-bb-ball text-xs border border-white/20">
                         <i class="fa-solid fa-basketball"></i>
                     </div>
-                    <span class="font-display font-black text-base tracking-tight text-white uppercase">
+                    <span class="font-display font-black text-sm tracking-tight text-white uppercase">
                         Сайт сделал Горшечников Богдан
                     </span>
                 </div>
-                <p class="text-xs text-slate-400">Программа доказательной физической реабилитации баскетболистов при травмах нижних конечностей.</p>
+                <p class="text-xs text-slate-400">Программа физической реабилитации баскетболистов при травмах нижних конечностей.</p>
             </div>
 
-            <!-- Копирайт и статус -->
-            <div class="flex flex-col sm:flex-row items-center gap-3">
-                <div class="px-4 py-2 rounded-2xl liquid-glass-card text-xs font-semibold text-slate-300">
-                    <span class="text-brand-orange font-bold">Сайт сделал Горшечников Богдан</span> &bull; 2025
-                </div>
-                <div class="text-xs text-slate-500 font-mono">
-                    Apple Liquid Glass Edition
-                </div>
+            <div class="flex items-center space-x-3 text-xs text-slate-400">
+                <span class="px-3 py-1.5 rounded-xl liquid-card font-medium text-slate-200">2025 &bull; Горшечников Богдан</span>
             </div>
         </div>
     </footer>
 
-    <!-- ОСНОВНОЙ JAVASCRIPT-ДВИЖОК -->
+    <!-- ЛОГИКА САЙТА (ПЛАН ПО ДНЯМ + CANVAS + FIREBASE) -->
     <script>
         /* ==========================================================================
-           1. ДАННЫЕ УПРАЖНЕНИЙ И 8 ПРОТОКОЛОВ ТРАВМ
+           1. БАЗА УПРАЖНЕНИЙ
            ========================================================================== */
         
         const masterExercises = {
-            // ФАЗА 1
+            // Фаза 1 (Начальный этап)
             ankle_pump: {
                 id: 'ankle_pump',
                 title: 'Помпа голеностопа (Ankle Pumps)',
-                category: 'Противоотёчное / Дренаж',
-                target: 'Икроножные мышцы и профилактика тромбоза',
-                reps: '3 подхода по 25 повторений',
+                category: 'Противоотёчное',
+                target: 'Икроножные мышцы и лимфодренаж',
+                baseReps: '3x20 повторений',
+                progressionReps: ['3x20 повторений', '3x25 повторений', '4x25 повторений'],
                 phase: 'phase1',
-                badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
                 canvasType: 'ankle_pump'
             },
             patella_mob: {
                 id: 'patella_mob',
                 title: 'Мобилизация надколенника',
-                category: 'Суставная капсула',
-                target: 'Связка надколенника и суставная щель',
-                reps: '4 направления по 30 секунд',
+                category: 'Суставная щель',
+                target: 'Капсула сустава и связка чашечки',
+                baseReps: '4 направления по 30 сек',
+                progressionReps: ['4 напр. по 30 сек', '4 напр. по 40 сек', '4 напр. по 50 сек'],
                 phase: 'phase1',
-                badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
                 canvasType: 'patella_mob'
             },
             slr: {
@@ -435,277 +477,321 @@
                 title: 'Подъём прямой ноги (SLR)',
                 category: 'Изометрия бедра',
                 target: 'Прямая мышца бедра (Rectus Femoris)',
-                reps: '3 подхода по 12 повторений (пауза 3 сек)',
+                baseReps: '3x10 повторений (пауза 2 сек)',
+                progressionReps: ['3x10 повторений (пауза 2 сек)', '3x12 повторений (пауза 3 сек)', '4x12 повторений (пауза 4 сек)'],
                 phase: 'phase1',
-                badgeColor: 'bg-brand-orange/20 text-orange-300 border-brand-orange/30',
                 canvasType: 'slr'
             },
             heelslide: {
                 id: 'heelslide',
                 title: 'Скольжение пяткой (Heel Slides)',
-                category: 'Разработка угла ROM',
+                category: 'Амплитуда сгибания',
                 target: 'Мобильность крестообразных связок и менисков',
-                reps: '3 подхода по 10 плавных повторений',
+                baseReps: '3x8 плавных сгибаний',
+                progressionReps: ['3x8 плавных сгибаний', '3x12 плавных сгибаний', '4x12 плавных сгибаний'],
                 phase: 'phase1',
-                badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
                 canvasType: 'heelslide'
             },
             vmo: {
                 id: 'vmo',
                 title: 'Изометрия VMO (Каплевидная мышца)',
                 category: 'Стабилизация чашечки',
-                target: 'Vastus Medialis Oblique',
-                reps: '4 подхода по 15 секунд напряжения',
+                target: 'Медиальная широкая мышца бедра',
+                baseReps: '4x10 секунд напряжения',
+                progressionReps: ['4x10 сек напряжения', '4x15 сек напряжения', '5x15 сек напряжения'],
                 phase: 'phase1',
-                badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
                 canvasType: 'vmo'
             },
             bridge: {
                 id: 'bridge',
                 title: 'Ягодичный мост с пола',
-                category: 'Активация задней цепи',
-                target: 'Большая ягодичная и бицепс бедра',
-                reps: '3 подхода по 12 повторений',
+                category: 'Задняя цепь',
+                target: 'Большая ягодичная мышца и бицепс бедра',
+                baseReps: '3x10 повторений',
+                progressionReps: ['3x10 повторений', '3x12 повторений', '4x12 повторений'],
                 phase: 'phase1',
-                badgeColor: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
                 canvasType: 'bridge'
             },
 
-            // ФАЗА 2
+            // Фаза 2 (Силовой этап)
             tke: {
                 id: 'tke',
                 title: 'Терминальное разгибание (TKE)',
-                category: 'Блокировка сустава',
-                target: 'Полное разгибание коленного сустава',
-                reps: '3 подхода по 15 повторений',
+                category: 'Разгибание колена',
+                target: 'Блокировка и активный довод сустава',
+                baseReps: '3x12 повторений',
+                progressionReps: ['3x12 повторений', '3x15 повторений', '4x15 повторений'],
                 phase: 'phase2',
-                badgeColor: 'bg-brand-orange/20 text-orange-300 border-brand-orange/30',
                 canvasType: 'tke'
             },
             spanish_squat: {
                 id: 'spanish_squat',
-                title: 'Испанский присед с лентой',
-                category: 'Изометрия сухожилия',
-                target: 'Сухожилие надколенника (Колено прыгуна)',
-                reps: '4 подхода по 40 секунд удержания',
+                title: 'Испанский присед с фиксацией',
+                category: 'Сухожилие надколенника',
+                target: 'Изометрия связки надколенника',
+                baseReps: '3x30 секунд удержания',
+                progressionReps: ['3x30 сек удержания', '4x35 сек удержания', '4x45 сек удержания'],
                 phase: 'phase2',
-                badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
                 canvasType: 'spanish_squat'
             },
             step_down: {
                 id: 'step_down',
-                title: 'Степ-даун с возвышения (Poliquin)',
-                category: 'Эксцентрика квадрицепса',
+                title: 'Степ-даун с платформы (Poliquin)',
+                category: 'Эксцентрика',
                 target: 'Контроль стабильности колена при спуске',
-                reps: '3 подхода по 10 повторений на ногу',
+                baseReps: '3x8 повторений на ногу',
+                progressionReps: ['3x8 повторений', '3x10 повторений', '4x10 повторений'],
                 phase: 'phase2',
-                badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
                 canvasType: 'step_down'
             },
             nordic: {
                 id: 'nordic',
-                title: 'Сгибание на бицепс бедра (Nordic Curl)',
-                category: 'Защита ПКС и менисков',
-                target: 'Подколенные сухожилия и бицепс бедра',
-                reps: '3 подхода по 6-8 медленных эксцентриков',
+                title: 'Сгибание на бицепс бедра (Nordic)',
+                category: 'Защита ПКС',
+                target: 'Эксцентрическая сила задней поверхности бедра',
+                baseReps: '3x5 медленных спусков',
+                progressionReps: ['3x5 спусков', '3x7 спусков', '4x8 спусков'],
                 phase: 'phase2',
-                badgeColor: 'bg-red-500/20 text-red-300 border-red-500/30',
                 canvasType: 'nordic'
             },
             squat: {
                 id: 'squat',
-                title: 'Баскетбольный присед с паузой',
-                category: 'Базовая сила ног',
-                target: 'Квадрицепс, ягодицы, баланс таза',
-                reps: '4 подхода по 8 повторений (пауза 2 сек)',
+                title: 'Присед с баскетбольным мячом',
+                category: 'Базовая сила',
+                target: 'Квадрицепс, таз и осанка',
+                baseReps: '3x8 повторений с мячом в руках',
+                progressionReps: ['3x8 повторений', '4x8 повторений', '4x10 повторений'],
                 phase: 'phase2',
-                badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
                 canvasType: 'squat'
             },
             lunge: {
                 id: 'lunge',
                 title: 'Выпады назад со стабилизацией',
-                category: 'Одноопорный контроль',
-                target: 'Стабильность таза и колена',
-                reps: '3 подхода по 10 повторений на ногу',
+                category: 'Одноопорный баланс',
+                target: 'Стабильность тазобедренного и коленного суставов',
+                baseReps: '3x8 повторений на ногу',
+                progressionReps: ['3x8 повторений', '3x10 повторений', '4x10 повторений'],
                 phase: 'phase2',
-                badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
                 canvasType: 'lunge'
             },
             band: {
                 id: 'band',
                 title: 'Монстр-ходьба с эспандером',
-                category: 'Отводящие мышцы бедра',
+                category: 'Отводящие мышцы',
                 target: 'Средняя ягодичная мышца (Gluteus Medius)',
-                reps: '3 подхода по 15 шагов в стороны',
+                baseReps: '3x12 шагов в стороны',
+                progressionReps: ['3x12 шагов', '3x15 шагов', '4x15 шагов'],
                 phase: 'phase2',
-                badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
                 canvasType: 'band'
             },
             single_balance: {
                 id: 'single_balance',
-                title: 'Баланс на одной ноге с дриблингом',
+                title: 'Баланс на одной ноге с мячом',
                 category: 'Проприоцепция',
-                target: 'Глубокие стабилизаторы стопы и колена',
-                reps: '3 подхода по 45 секунд на ногу',
+                target: 'Глубокие стабилизаторы голеностопа и колена',
+                baseReps: '3x30 секунд на ногу',
+                progressionReps: ['3x30 сек на ногу', '3x40 сек на ногу', '4x45 сек на ногу'],
                 phase: 'phase2',
-                badgeColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
                 canvasType: 'single_balance'
             },
 
-            // ФАЗА 3
+            // Фаза 3 (Плиометрика и прыжок)
             calf_raise: {
                 id: 'calf_raise',
                 title: 'Подъёмы на носки для упругости',
-                category: 'Ахиллово сухожилие',
-                target: 'Камбаловидная и икроножная мышцы',
-                reps: '4 подхода по 15 повторений',
+                category: 'Ахилл и стопа',
+                target: 'Икроножные и камбаловидная мышцы',
+                baseReps: '3x15 повторений',
+                progressionReps: ['3x15 повторений', '4x15 повторений', '4x20 повторений'],
                 phase: 'phase3',
-                badgeColor: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
                 canvasType: 'calf_raise'
             },
             jump: {
                 id: 'jump',
-                title: 'Дроп-лэнд (Амортизация приземления)',
-                category: 'Безопасное приземление',
-                target: 'Поглощение ударной нагрузки коленом',
-                reps: '4 подхода по 6 приземлений',
+                title: 'Дроп-лэнд (Мягкое приземление)',
+                category: 'Амортизация удара',
+                target: 'Поглощение кинетической энергии коленями',
+                baseReps: '3x5 приземлений',
+                progressionReps: ['3x5 приземлений', '4x5 приземлений', '4x6 приземлений'],
                 phase: 'phase3',
-                badgeColor: 'bg-brand-orange/20 text-orange-300 border-brand-orange/30',
                 canvasType: 'jump'
             },
             crossover: {
                 id: 'crossover',
                 title: 'Латеральные шаффлы и смена вектора',
-                category: 'Мобильность на паркете',
-                target: 'Боковая устойчивость и ротация бедра',
-                reps: '4 серии по 20 секунд',
+                category: 'Мобильность на корте',
+                target: 'Боковая устойчивость и реакция связок',
+                baseReps: '3 серии по 15 сек',
+                progressionReps: ['3 серии по 15 сек', '4 серии по 15 сек', '4 серии по 20 сек'],
                 phase: 'phase3',
-                badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
                 canvasType: 'crossover'
             },
             dunk: {
                 id: 'dunk',
-                title: 'Вертикальный взрывной выпрыг',
-                category: 'Возвращение в игру (RTP)',
-                target: 'Взрывная сила разгибания бедра и колена',
-                reps: '3 подхода по 5 прыжков с отдыхом',
+                title: 'Взрывной вертикальный выпрыг к кольцу',
+                category: 'Возврат в игру',
+                target: 'Пиковая мощность разгибания бедра и колена',
+                baseReps: '3x4 прыжка с полным отдыхом',
+                progressionReps: ['3x4 прыжка', '4x4 прыжка', '4x5 прыжков'],
                 phase: 'phase3',
-                badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
                 canvasType: 'dunk'
             }
         };
+
+        /* ==========================================================================
+           2. 8 ПРОТОКОЛОВ ТРАВМ (С ИНДИВИДУАЛЬНЫМ ПУЛОМ ДЛЯ 30 ДНЕЙ)
+           ========================================================================== */
 
         const courseProtocols = {
             femur: {
                 id: 'femur',
                 title: 'Перелом бедренной кости',
-                subtitle: 'Реабилитация после остеосинтеза/штифта бедра',
+                subtitle: 'Восстановление после штифта/пластины бедра',
                 icon: 'fa-bone',
-                color: 'from-orange-500 to-amber-600',
-                exercises: {
-                    phase1: ['ankle_pump', 'slr', 'bridge'],
-                    phase2: ['squat', 'lunge', 'step_down', 'band'],
-                    phase3: ['calf_raise', 'jump', 'dunk']
-                }
+                p1_pool: ['ankle_pump', 'slr', 'bridge', 'patella_mob', 'vmo'],
+                p2_pool: ['squat', 'lunge', 'step_down', 'band', 'single_balance'],
+                p3_pool: ['calf_raise', 'jump', 'dunk', 'crossover', 'squat']
             },
             patella: {
                 id: 'patella',
                 title: 'Травма коленной чашечки',
-                subtitle: 'Перелом надколенника или нестабильность',
+                subtitle: 'Перелом надколенника или нестабильность связки',
                 icon: 'fa-shield-halved',
-                color: 'from-blue-500 to-cyan-600',
-                exercises: {
-                    phase1: ['patella_mob', 'vmo', 'slr'],
-                    phase2: ['spanish_squat', 'tke', 'step_down'],
-                    phase3: ['jump', 'crossover', 'dunk']
-                }
+                p1_pool: ['patella_mob', 'vmo', 'slr', 'ankle_pump', 'bridge'],
+                p2_pool: ['spanish_squat', 'tke', 'step_down', 'band', 'single_balance'],
+                p3_pool: ['jump', 'crossover', 'dunk', 'calf_raise', 'spanish_squat']
             },
             fracture_joint: {
                 id: 'fracture_joint',
                 title: 'Перелом коленного сустава',
-                subtitle: 'Мыщелки бедра и плато большеберцовой кости',
+                subtitle: 'Плато большеберцовой кости и мыщелки бедра',
                 icon: 'fa-crutch',
-                color: 'from-purple-500 to-indigo-600',
-                exercises: {
-                    phase1: ['ankle_pump', 'heelslide', 'vmo'],
-                    phase2: ['tke', 'squat', 'single_balance'],
-                    phase3: ['calf_raise', 'jump', 'crossover']
-                }
+                p1_pool: ['ankle_pump', 'heelslide', 'vmo', 'patella_mob', 'bridge'],
+                p2_pool: ['tke', 'squat', 'single_balance', 'step_down', 'band'],
+                p3_pool: ['calf_raise', 'jump', 'crossover', 'dunk', 'lunge']
             },
             acl: {
                 id: 'acl',
                 title: 'Разрыв ПКС (Кресты)',
-                subtitle: 'Пластика передней крестообразной связки',
+                subtitle: 'Реабилитация пластики передней крестообразной связки',
                 icon: 'fa-xmark',
-                color: 'from-red-500 to-rose-600',
-                exercises: {
-                    phase1: ['heelslide', 'slr', 'patella_mob'],
-                    phase2: ['nordic', 'squat', 'band', 'single_balance'],
-                    phase3: ['jump', 'crossover', 'dunk']
-                }
+                p1_pool: ['heelslide', 'slr', 'patella_mob', 'vmo', 'ankle_pump'],
+                p2_pool: ['nordic', 'squat', 'band', 'single_balance', 'step_down'],
+                p3_pool: ['jump', 'crossover', 'dunk', 'calf_raise', 'nordic']
             },
             jumpers_knee: {
                 id: 'jumpers_knee',
                 title: 'Колено прыгуна (Тендинит)',
-                subtitle: 'Воспаление и микронадрыв связки надколенника',
+                subtitle: 'Хроническое воспаление связки надколенника',
                 icon: 'fa-bolt',
-                color: 'from-amber-500 to-yellow-600',
-                exercises: {
-                    phase1: ['vmo', 'patella_mob', 'bridge'],
-                    phase2: ['spanish_squat', 'step_down', 'tke'],
-                    phase3: ['calf_raise', 'jump', 'dunk']
-                }
+                p1_pool: ['vmo', 'patella_mob', 'bridge', 'ankle_pump', 'slr'],
+                p2_pool: ['spanish_squat', 'step_down', 'tke', 'band', 'squat'],
+                p3_pool: ['calf_raise', 'jump', 'dunk', 'crossover', 'spanish_squat']
             },
             meniscus: {
                 id: 'meniscus',
                 title: 'Разрыв Мениска',
-                subtitle: 'После резекции или шва медиального/латерального мениска',
+                subtitle: 'Восстановление после резекции или шва мениска',
                 icon: 'fa-circle-notch',
-                color: 'from-teal-500 to-emerald-600',
-                exercises: {
-                    phase1: ['heelslide', 'ankle_pump', 'slr'],
-                    phase2: ['squat', 'single_balance', 'lunge'],
-                    phase3: ['jump', 'crossover', 'dunk']
-                }
+                p1_pool: ['heelslide', 'ankle_pump', 'slr', 'vmo', 'patella_mob'],
+                p2_pool: ['squat', 'single_balance', 'lunge', 'step_down', 'band'],
+                p3_pool: ['jump', 'crossover', 'dunk', 'calf_raise', 'single_balance']
             },
             collateral: {
                 id: 'collateral',
                 title: 'Боковые связки и ЗКС',
-                subtitle: 'Травмы MCL, LCL и задней крестообразной связки',
+                subtitle: 'Травмы медиальной/латеральной связки и заднего креста',
                 icon: 'fa-link',
-                color: 'from-cyan-500 to-blue-600',
-                exercises: {
-                    phase1: ['vmo', 'slr', 'bridge'],
-                    phase2: ['band', 'lunge', 'tke'],
-                    phase3: ['crossover', 'jump', 'dunk']
-                }
+                p1_pool: ['vmo', 'slr', 'bridge', 'patella_mob', 'ankle_pump'],
+                p2_pool: ['band', 'lunge', 'tke', 'single_balance', 'squat'],
+                p3_pool: ['crossover', 'jump', 'dunk', 'calf_raise', 'lunge']
             },
             prevention: {
                 id: 'prevention',
                 title: 'Броня для коленей (Профилактика)',
-                subtitle: 'Укрепление связок и баланса для здоровых игроков',
+                subtitle: 'Укрепление связочного аппарата для действующих игроков',
                 icon: 'fa-shield',
-                color: 'from-emerald-500 to-green-600',
-                exercises: {
-                    phase1: ['bridge', 'slr', 'vmo'],
-                    phase2: ['nordic', 'spanish_squat', 'single_balance'],
-                    phase3: ['jump', 'crossover', 'dunk']
-                }
+                p1_pool: ['bridge', 'slr', 'vmo', 'patella_mob', 'ankle_pump'],
+                p2_pool: ['nordic', 'spanish_squat', 'single_balance', 'squat', 'band'],
+                p3_pool: ['jump', 'crossover', 'dunk', 'calf_raise', 'step_down']
             }
         };
 
         /* ==========================================================================
-           2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+           3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
            ========================================================================== */
         
         let currentCourseKey = 'femur';
+        let currentDay = 1; // 1 to 30
         let currentPhaseFilter = 'phase1';
-        let trackerState = {};
+        let dailyCheckedState = {}; // Key: `${course}_day${day}_${exKey}` -> bool
         const activeAnimators = {};
 
         /* ==========================================================================
-           3. РЕНДЕР КУРСОВ И ТРЕКЕРА
+           4. ГЕНЕРАТОР ПРОГРАММЫ ПО ДНЯМ (4-5 УПРАЖНЕНИЙ С РОСТОМ НАГРУЗКИ)
+           ========================================================================== */
+
+        function getDayData(courseKey, day) {
+            const course = courseProtocols[courseKey];
+            let phase = 'phase1';
+            let phaseName = 'Фаза 1: Острая';
+            let pool = course.p1_pool;
+            let stepTier = 0; // 0, 1, 2 для нарастания нагрузки
+            let focusText = '';
+
+            if (day <= 10) {
+                phase = 'phase1';
+                phaseName = 'Фаза 1: Острая';
+                pool = course.p1_pool;
+                stepTier = day <= 3 ? 0 : (day <= 7 ? 1 : 2);
+                focusText = day <= 3 
+                    ? 'День ' + day + ': Минимальная амплитуда, противоотёчный лимфодренаж, мягкая активация мышц.'
+                    : (day <= 7 
+                        ? 'День ' + day + ': Увеличение времени изометрического напряжения до 3–4 секунд. Стабилизация чашечки.'
+                        : 'День ' + day + ': Подготовка сустава к осевой нагрузке и постепенному переходу к силовым упражнениям.');
+            } else if (day <= 20) {
+                phase = 'phase2';
+                phaseName = 'Фаза 2: Сила';
+                pool = course.p2_pool;
+                stepTier = day <= 13 ? 0 : (day <= 17 ? 1 : 2);
+                focusText = day <= 13
+                    ? 'День ' + day + ': Базовые замкнутые кинематические цепи, приседания с мячом и контроль коленного сустава.'
+                    : (day <= 17
+                        ? 'День ' + day + ': Увеличение времени удержания в эксцентрической фазе. Развитие баланса на одной ноге.'
+                        : 'День ' + day + ': Максимальная стабилизация оси таз-колено-стопа перед началом прыжковых нагрузок.');
+            } else {
+                phase = 'phase3';
+                phaseName = 'Фаза 3: Плиометрика';
+                pool = course.p3_pool;
+                stepTier = day <= 23 ? 0 : (day <= 27 ? 1 : 2);
+                focusText = day <= 23
+                    ? 'День ' + day + ': Начало динамической работы: контроль мягкого приземления и амортизация удара.'
+                    : (day <= 27
+                        ? 'День ' + day + ': Боковая мобильность, шаффлы и реактивная смена направления движения на паркете.'
+                        : 'День ' + day + ': Взрывной прыжок к кольцу, полное включение колена в баскетбольные движения.');
+            }
+
+            // Ровно 4-5 упражнений на день из пула
+            const dayExercises = pool.slice(0, 5).map(exKey => {
+                const ex = masterExercises[exKey];
+                const reps = ex.progressionReps ? ex.progressionReps[stepTier] : ex.baseReps;
+                return {
+                    ...ex,
+                    currentReps: reps
+                };
+            });
+
+            return {
+                day,
+                phase,
+                phaseName,
+                focusText,
+                exercises: dayExercises
+            };
+        }
+
+        /* ==========================================================================
+           5. ОТРИСОВКА КАРТОЧЕК И КАЛЕНДАРЯ ДНЕЙ
            ========================================================================== */
 
         function renderCourseCards() {
@@ -717,18 +803,18 @@
                 const isActive = (key === currentCourseKey);
 
                 const card = document.createElement('div');
-                card.className = `liquid-glass-card p-4 sm:p-5 rounded-2xl cursor-pointer transition-all border ${isActive ? 'border-brand-orange bg-white/10 shadow-lg shadow-brand-orange/30' : 'border-white/15'}`;
+                card.className = `liquid-card p-4 rounded-2xl cursor-pointer border ${isActive ? 'border-white bg-white/15 shadow-xl' : 'border-white/15'}`;
                 card.onclick = () => selectCourse(key);
 
                 card.innerHTML = `
-                    <div class="flex items-start justify-between mb-3">
-                        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr ${course.color} flex items-center justify-center text-white text-lg shadow-md border border-white/20">
+                    <div class="flex items-start justify-between mb-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-base border border-white/20">
                             <i class="fa-solid ${course.icon}"></i>
                         </div>
-                        ${isActive ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-orange text-white uppercase tracking-wider shadow">Выбран</span>' : ''}
+                        ${isActive ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-black uppercase">Выбран</span>' : ''}
                     </div>
-                    <h3 class="text-sm sm:text-base font-bold text-white mb-1">${course.title}</h3>
-                    <p class="text-xs text-slate-300 line-clamp-2">${course.subtitle}</p>
+                    <h3 class="text-sm font-bold text-white mb-1">${course.title}</h3>
+                    <p class="text-xs text-slate-400 line-clamp-2">${course.subtitle}</p>
                 `;
 
                 grid.appendChild(card);
@@ -742,40 +828,85 @@
             renderExerciseCards();
         }
 
+        function renderDaysCarousel() {
+            const container = document.getElementById('days-carousel');
+            container.innerHTML = '';
+
+            for (let d = 1; d <= 30; d++) {
+                const btn = document.createElement('button');
+                const isSelected = (d === currentDay);
+                btn.className = `px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex-shrink-0 border ${
+                    isSelected 
+                        ? 'bg-white text-black border-white shadow-md' 
+                        : 'bg-white/5 hover:bg-white/15 text-slate-300 border-white/10'
+                }`;
+                btn.innerText = `День ${d}`;
+                btn.onclick = () => {
+                    currentDay = d;
+                    updateTrackerView();
+                };
+                container.appendChild(btn);
+            }
+
+            // Плавный скролл к активному дню
+            const activeBtn = container.children[currentDay - 1];
+            if (activeBtn) {
+                activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        }
+
+        function changeDay(delta) {
+            let nextDay = currentDay + delta;
+            if (nextDay < 1) nextDay = 1;
+            if (nextDay > 30) nextDay = 30;
+            currentDay = nextDay;
+            updateTrackerView();
+        }
+
         function updateTrackerView() {
             const course = courseProtocols[currentCourseKey];
-            document.getElementById('tracker-course-title').innerText = `Протокол: ${course.title}`;
+            const dayData = getDayData(currentCourseKey, currentDay);
 
-            const allExKeys = Array.from(new Set([
-                ...(course.exercises.phase1 || []),
-                ...(course.exercises.phase2 || []),
-                ...(course.exercises.phase3 || [])
-            ]));
+            document.getElementById('tracker-course-title').innerText = `Протокол: ${course.title}`;
+            document.getElementById('selected-day-label').innerText = `День ${currentDay} из 30`;
+            document.getElementById('selected-phase-pill').innerText = dayData.phaseName;
+            document.getElementById('day-focus-description').innerText = dayData.focusText;
+
+            renderDaysCarousel();
 
             const container = document.getElementById('checklist-items');
             container.innerHTML = '';
 
-            allExKeys.forEach(exKey => {
-                const ex = masterExercises[exKey];
-                if (!ex) return;
+            let completedCount = 0;
 
-                const isDone = !!trackerState[exKey];
+            dayData.exercises.forEach(ex => {
+                const storageKey = `${currentCourseKey}_d${currentDay}_${ex.id}`;
+                const isDone = !!dailyCheckedState[storageKey];
+                if (isDone) completedCount++;
 
                 const item = document.createElement('div');
-                item.className = `liquid-glass-card p-3 sm:p-4 rounded-xl flex items-center justify-between gap-3 border ${isDone ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-white/15'}`;
+                item.className = `liquid-card p-3 rounded-xl flex items-center justify-between gap-3 border ${
+                    isDone ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-white/15'
+                }`;
 
                 item.innerHTML = `
-                    <div class="flex items-center space-x-3 overflow-hidden cursor-pointer flex-grow" onclick="toggleTask('${exKey}')">
-                        <div class="w-6 h-6 rounded-lg flex items-center justify-center text-sm transition-all ${isDone ? 'bg-emerald-500 text-white font-bold shadow-md shadow-emerald-500/40' : 'border border-white/30 bg-white/10 text-transparent'}">
+                    <div class="flex items-center space-x-3 overflow-hidden cursor-pointer flex-grow" onclick="toggleTask('${storageKey}')">
+                        <div class="w-6 h-6 rounded-lg flex items-center justify-center text-xs transition-all ${
+                            isDone ? 'bg-emerald-500 text-white font-bold' : 'border border-white/30 bg-white/10 text-transparent'
+                        }">
                             <i class="fa-solid fa-check"></i>
                         </div>
                         <div class="truncate">
-                            <div class="text-xs sm:text-sm font-bold ${isDone ? 'text-slate-400 line-through' : 'text-white'} truncate">${ex.title}</div>
-                            <div class="text-[10px] sm:text-[11px] text-slate-400">${ex.reps}</div>
+                            <div class="text-xs sm:text-sm font-bold ${isDone ? 'text-slate-400 line-through' : 'text-white'} truncate">
+                                ${ex.title}
+                            </div>
+                            <div class="text-[10px] sm:text-[11px] text-slate-300">
+                                ${ex.currentReps} &bull; <span class="text-slate-400">${ex.target}</span>
+                            </div>
                         </div>
                     </div>
-                    <button onclick="jumpToExerciseVideo('${ex.phase}', '${exKey}')" class="px-3 py-1.5 rounded-lg bg-brand-orange/20 hover:bg-brand-orange text-brand-orange hover:text-white border border-brand-orange/40 text-xs font-bold transition-all flex items-center space-x-1.5 flex-shrink-0 active:scale-95">
-                        <i class="fa-solid fa-play text-[10px]"></i>
+                    <button onclick="jumpToExerciseVideo('${ex.phase}', '${ex.id}')" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white text-white hover:text-black border border-white/20 text-xs font-bold transition-all flex items-center space-x-1.5 flex-shrink-0 active:scale-95">
+                        <i class="fa-solid fa-play text-[9px]"></i>
                         <span>Видео</span>
                     </button>
                 `;
@@ -783,32 +914,19 @@
                 container.appendChild(item);
             });
 
-            updateProgress();
-        }
-
-        function toggleTask(exKey) {
-            trackerState[exKey] = !trackerState[exKey];
-            updateTrackerView();
-        }
-
-        function updateProgress() {
-            const course = courseProtocols[currentCourseKey];
-            const allExKeys = Array.from(new Set([
-                ...(course.exercises.phase1 || []),
-                ...(course.exercises.phase2 || []),
-                ...(course.exercises.phase3 || [])
-            ]));
-
-            const total = allExKeys.length;
-            const completed = allExKeys.filter(k => trackerState[k]).length;
-            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-
+            const total = dayData.exercises.length;
+            const percent = total > 0 ? Math.round((completedCount / total) * 100) : 0;
             document.getElementById('tracker-progress-bar').style.width = `${percent}%`;
             document.getElementById('progress-percent').innerText = `${percent}% Выполнено`;
         }
 
+        function toggleTask(storageKey) {
+            dailyCheckedState[storageKey] = !dailyCheckedState[storageKey];
+            updateTrackerView();
+        }
+
         /* ==========================================================================
-           4. ВИДЕОТЕКА И ПЕРЕКЛЮЧЕНИЕ ФАЗ
+           6. ВИДЕОТЕКА И ФАЗЫ
            ========================================================================== */
 
         function setPhaseFilter(phase) {
@@ -817,7 +935,7 @@
             ['phase1', 'phase2', 'phase3'].forEach(p => {
                 const btn = document.getElementById(`tab-${p}`);
                 if (p === phase) {
-                    btn.className = 'phase-tab-btn px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-brand-orange text-white shadow-lg shadow-brand-orange/40 flex-shrink-0 border border-white/20';
+                    btn.className = 'phase-tab-btn px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-white text-black shadow-lg flex-shrink-0';
                 } else {
                     btn.className = 'phase-tab-btn px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 bg-white/10 text-slate-300 hover:bg-white/15 flex-shrink-0 border border-white/10';
                 }
@@ -833,21 +951,16 @@
             });
 
             const course = courseProtocols[currentCourseKey];
-            const phaseExKeys = course.exercises[currentPhaseFilter] || [];
+            let pool = [];
+            if (currentPhaseFilter === 'phase1') pool = course.p1_pool;
+            else if (currentPhaseFilter === 'phase2') pool = course.p2_pool;
+            else pool = course.p3_pool;
+
+            const uniqueKeys = Array.from(new Set(pool));
             const grid = document.getElementById('exercise-cards-grid');
             grid.innerHTML = '';
 
-            if (phaseExKeys.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full text-center py-12 liquid-glass-card rounded-2xl">
-                        <i class="fa-solid fa-person-running text-3xl text-brand-orange mb-3"></i>
-                        <p class="text-slate-400 text-sm">В этой фазе для данного протокола нет упражнений.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            phaseExKeys.forEach(exKey => {
+            uniqueKeys.forEach(exKey => {
                 const ex = masterExercises[exKey];
                 if (!ex) return;
 
@@ -856,33 +969,32 @@
 
                 const card = document.createElement('div');
                 card.id = cardId;
-                card.className = 'liquid-glass-card rounded-2xl overflow-hidden border border-white/15 flex flex-col justify-between';
+                card.className = 'liquid-card rounded-2xl overflow-hidden border border-white/15 flex flex-col justify-between';
 
                 card.innerHTML = `
                     <div>
                         <!-- Canvas плеер -->
                         <div class="relative bg-black aspect-video w-full border-b border-white/10 overflow-hidden flex items-center justify-center">
                             <canvas id="${canvasId}" width="480" height="270" class="w-full h-full object-contain"></canvas>
-                            <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border backdrop-blur-md ${ex.badgeColor}">
+                            <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-white/20 border border-white/30 text-white backdrop-blur-md">
                                 ${ex.category}
                             </div>
-                            <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[10px] font-mono text-brand-cyan">
-                                <i class="fa-solid fa-microchip mr-1"></i>2D ROM
+                            <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono text-bb-cyan">
+                                Угол движения сустава
                             </div>
                         </div>
 
-                        <!-- Описание -->
                         <div class="p-4 space-y-1.5">
                             <h4 class="text-sm sm:text-base font-bold text-white">${ex.title}</h4>
                             <p class="text-xs text-slate-300"><strong class="text-white">Фокус:</strong> ${ex.target}</p>
-                            <p class="text-xs text-brand-orange font-semibold"><i class="fa-solid fa-arrows-spin mr-1"></i>${ex.reps}</p>
+                            <p class="text-xs text-slate-400"><i class="fa-solid fa-arrows-spin mr-1"></i>Базовый объем: ${ex.baseReps}</p>
                         </div>
                     </div>
 
                     <div class="p-4 pt-0">
-                        <button onclick="toggleTask('${exKey}')" class="w-full py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center space-x-1.5 active:scale-95 ${trackerState[exKey] ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15'}">
-                            <i class="fa-solid ${trackerState[exKey] ? 'fa-check-double' : 'fa-plus'}"></i>
-                            <span>${trackerState[exKey] ? 'Выполнено в чеклисте' : 'Отметить выполнение'}</span>
+                        <button onclick="markDoneFromVideo('${exKey}')" class="w-full py-2 rounded-xl font-bold text-xs transition-all flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 active:scale-95">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Отметить в чеклисте</span>
                         </button>
                     </div>
                 `;
@@ -891,8 +1003,15 @@
 
                 setTimeout(() => {
                     startCanvasAnimation(canvasId, ex.canvasType);
-                }, 50);
+                }, 40);
             });
+        }
+
+        function markDoneFromVideo(exKey) {
+            const storageKey = `${currentCourseKey}_d${currentDay}_${exKey}`;
+            dailyCheckedState[storageKey] = true;
+            updateTrackerView();
+            alert('Упражнение отмечено в чеклисте текущего дня!');
         }
 
         function jumpToExerciseVideo(phase, exKey) {
@@ -905,11 +1024,11 @@
                     card.classList.add('highlight-video-card');
                     setTimeout(() => card.classList.remove('highlight-video-card'), 2500);
                 }
-            }, 150);
+            }, 120);
         }
 
         /* ==========================================================================
-           5. CANVAS 2D ЧЕЛОВЕЧЕК (Голова, повязка, торс, ноги, мяч, амплитуда)
+           7. АНИМАЦИЯ ЧЕЛОВЕЧКА НА CANVAS (МЯЧ ОРАНЖЕВЫЙ, ТЕЛО ЧЕТКОЕ)
            ========================================================================== */
 
         function startCanvasAnimation(canvasId, type) {
@@ -919,19 +1038,19 @@
             let t = 0;
 
             function drawHead(x, y, radius = 10, facingRight = true) {
-                // Лицо
+                // Голова
                 ctx.fillStyle = '#FFE0BD';
                 ctx.beginPath();
                 ctx.arc(x, y, radius, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Баскетбольная оранжевая повязка
-                ctx.fillStyle = '#FF5722';
+                // Повязка на голове (нейтральная белая)
+                ctx.fillStyle = '#FFFFFF';
                 ctx.beginPath();
-                ctx.rect(x - radius, y - radius * 0.4, radius * 2, radius * 0.45);
+                ctx.rect(x - radius, y - radius * 0.4, radius * 2, radius * 0.4);
                 ctx.fill();
 
-                // Глаз направления взгляда
+                // Глаз
                 ctx.fillStyle = '#0F172A';
                 const eyeX = facingRight ? x + radius * 0.35 : x - radius * 0.35;
                 ctx.beginPath();
@@ -949,13 +1068,21 @@
                 ctx.stroke();
             }
 
+            // Оранжевый цвет используется СТРОГО для баскетбольного мяча
             function drawBasketball(x, y, r = 10) {
-                ctx.fillStyle = '#FF5722';
+                ctx.fillStyle = '#FF6B00';
                 ctx.beginPath();
                 ctx.arc(x, y, r, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.strokeStyle = '#000000';
                 ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.stroke();
+                // Швы на мяче
+                ctx.beginPath();
+                ctx.moveTo(x - r, y);
+                ctx.lineTo(x + r, y);
                 ctx.stroke();
             }
 
@@ -964,12 +1091,12 @@
                 const w = canvas.width;
                 const h = canvas.height;
 
-                // Чёрный пол площадки
+                // Черный фон площадки
                 ctx.fillStyle = '#000000';
                 ctx.fillRect(0, 0, w, h);
 
-                // Тонкая разметка площадки
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                // Разметка
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
                 ctx.lineWidth = 1;
                 for (let i = 0; i < w; i += 40) {
                     ctx.beginPath();
@@ -978,8 +1105,8 @@
                     ctx.stroke();
                 }
 
-                // Оранжевая паркетная линия
-                ctx.strokeStyle = 'rgba(255, 87, 34, 0.35)';
+                // Линия пола
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.moveTo(25, 210);
@@ -997,16 +1124,16 @@
                     const toeAngle = Math.sin(t * 2) * 0.5;
 
                     drawHead(headX, headY, 11, true);
-                    drawLimb(headX + 11, headY + 5, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(headX + 11, headY + 5, hipX, hipY, '#94A3B8', 12);
                     drawLimb(hipX, hipY, kneeX, kneeY, '#FFFFFF', 8);
                     drawLimb(kneeX, kneeY, ankleX, ankleY, '#FFFFFF', 7);
 
                     const toeX = ankleX + Math.cos(toeAngle) * 20;
                     const toeY = ankleY + Math.sin(toeAngle) * 20 - 5;
                     drawLimb(ankleX, ankleY, toeX, toeY, '#00E5FF', 6);
-                    drawLimb(140, 185, 180, 185, '#94A3B8', 4);
+                    drawLimb(140, 185, 180, 185, '#64748B', 4);
 
-                    romText = `Дорсифлексия: ${Math.round(20 + Math.sin(t * 2) * 20)}°`;
+                    romText = `Дорсифлексия стопы: ${Math.round(20 + Math.sin(t * 2) * 20)}°`;
                 }
                 else if (type === 'patella_mob' || type === 'vmo') {
                     const hipX = 180, hipY = 180;
@@ -1015,19 +1142,19 @@
                     const footX = 370, footY = 180;
 
                     drawHead(headX, headY, 12, true);
-                    drawLimb(headX, headY + 12, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(headX, headY + 12, hipX, hipY, '#94A3B8', 12);
                     drawLimb(hipX, hipY, kneeX, kneeY, '#FFFFFF', 8);
                     drawLimb(kneeX, kneeY, footX, footY, '#FFFFFF', 7);
 
                     const handX = kneeX + Math.sin(t * 3) * 6;
-                    drawLimb(170, 140, handX, kneeY - 12, '#94A3B8', 4);
+                    drawLimb(170, 140, handX, kneeY - 12, '#64748B', 4);
 
                     ctx.fillStyle = '#00E5FF';
                     ctx.beginPath();
                     ctx.arc(handX, kneeY - 4, 6, 0, Math.PI * 2);
                     ctx.fill();
 
-                    romText = type === 'patella_mob' ? 'Глайд надколенника: ±5мм' : 'Изометрия VMO: 100%';
+                    romText = type === 'patella_mob' ? 'Смещение чашечки: ±5мм' : 'Изометрия VMO: 100%';
                 }
                 else if (type === 'slr') {
                     const headX = 110, headY = 185;
@@ -1039,14 +1166,14 @@
                     const footY = kneeY + Math.sin(-legAngle) * 80;
 
                     drawHead(headX, headY, 11, true);
-                    drawLimb(headX + 11, headY + 3, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(headX + 11, headY + 3, hipX, hipY, '#94A3B8', 12);
                     drawLimb(hipX, hipY, kneeX, kneeY, '#FFFFFF', 8);
                     drawLimb(kneeX, kneeY, footX, footY, '#00E5FF', 7);
 
-                    drawLimb(hipX, hipY, 230, 155, '#64748B', 6);
-                    drawLimb(230, 155, 260, 188, '#64748B', 6);
+                    drawLimb(hipX, hipY, 230, 155, '#475569', 6);
+                    drawLimb(230, 155, 260, 188, '#475569', 6);
 
-                    romText = `Угол подъёма бедра: ${Math.round(legAngle * (180 / Math.PI))}°`;
+                    romText = `Угол подъёма прямой ноги: ${Math.round(legAngle * (180 / Math.PI))}°`;
                 }
                 else if (type === 'heelslide') {
                     const headX = 110, headY = 185;
@@ -1058,7 +1185,7 @@
                     const footY = 188;
 
                     drawHead(headX, headY, 11, true);
-                    drawLimb(headX + 11, headY + 3, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(headX + 11, headY + 3, hipX, hipY, '#94A3B8', 12);
                     drawLimb(hipX, hipY, kneeX, kneeY, '#FFFFFF', 8);
                     drawLimb(kneeX, kneeY, footX, footY, '#00E5FF', 7);
 
@@ -1072,11 +1199,11 @@
                     const footX = 280, footY = 200;
 
                     drawHead(headX, headY, 11, true);
-                    drawLimb(headX + 11, headY, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(headX + 11, headY, hipX, hipY, '#94A3B8', 12);
                     drawLimb(hipX, hipY, kneeX, kneeY, '#FFFFFF', 8);
                     drawLimb(kneeX, kneeY, footX, footY, '#FFFFFF', 7);
 
-                    romText = `Разгибание таза: ${Math.round(lift * 180)}°`;
+                    romText = `Разгибание тазобедренного сустава: ${Math.round(lift * 180)}°`;
                 }
                 else if (type === 'squat' || type === 'spanish_squat') {
                     const squatDepth = (Math.sin(t * 1.5) + 1) * 0.5;
@@ -1086,11 +1213,12 @@
                     const footX = 245, footY = 210;
 
                     drawHead(headX, headY, 12, true);
-                    drawLimb(headX, headY + 12, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(headX, headY + 12, hipX, hipY, '#94A3B8', 12);
                     drawLimb(hipX, hipY, kneeX, kneeY, '#FFFFFF', 8);
                     drawLimb(kneeX, kneeY, footX, footY, '#FFFFFF', 7);
 
-                    drawLimb(headX + 5, headY + 18, 270, headY + 30, '#94A3B8', 4);
+                    // Баскетбольный мяч в руках
+                    drawLimb(headX + 5, headY + 18, 270, headY + 30, '#64748B', 4);
                     drawBasketball(280, headY + 32, 9);
 
                     if (type === 'spanish_squat') {
@@ -1102,7 +1230,7 @@
                         ctx.stroke();
                     }
 
-                    romText = `Угол приседа: ${Math.round(45 + squatDepth * 70)}°`;
+                    romText = `Глубина приседания: ${Math.round(45 + squatDepth * 70)}°`;
                 }
                 else if (type === 'jump' || type === 'dunk') {
                     const jumpPhase = Math.sin(t * 2);
@@ -1116,11 +1244,12 @@
                     const footX = 240, footY = isAirborne ? 195 + yOffset : 210;
 
                     drawHead(headX, headY, 12, true);
-                    drawLimb(headX, headY + 12, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(headX, headY + 12, hipX, hipY, '#94A3B8', 12);
                     drawLimb(hipX, hipY, kneeX, kneeY, '#FFFFFF', 8);
                     drawLimb(kneeX, kneeY, footX, footY, '#FFFFFF', 7);
 
-                    drawLimb(headX, headY + 15, 255, headY - 18, '#94A3B8', 4);
+                    // Прыжок с мячом в руках
+                    drawLimb(headX, headY + 15, 255, headY - 18, '#64748B', 4);
                     drawBasketball(260, headY - 25, 10);
 
                     romText = isAirborne ? 'Фаза полёта: Плиометрика' : 'Амортизация коленями: 35°';
@@ -1133,20 +1262,20 @@
                     const footX = 245, footY = 210;
 
                     drawHead(headX, headY, 12, true);
-                    drawLimb(headX, headY + 12, hipX, hipY, '#38BDF8', 12);
+                    drawLimb(headX, headY + 12, hipX, hipY, '#94A3B8', 12);
                     drawLimb(hipX, hipY, kneeX, kneeY, '#FFFFFF', 8);
                     drawLimb(kneeX, kneeY, footX, footY, '#FFFFFF', 7);
-                    drawLimb(headX, headY + 20, 260, headY + 40, '#94A3B8', 4);
+                    drawLimb(headX, headY + 20, 260, headY + 40, '#64748B', 4);
 
-                    romText = 'Контроль оси бедра и надколенника';
+                    romText = 'Контроль стабильности колена и таза';
                 }
 
-                // Стеклянная плашка телеметрии снизу
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
-                ctx.fillRect(0, h - 28, w, 28);
+                // Нижняя строка телеметрии
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+                ctx.fillRect(0, h - 26, w, 26);
                 ctx.fillStyle = '#00E5FF';
                 ctx.font = 'bold 11px Inter, sans-serif';
-                ctx.fillText(`▶ ${romText}`, 12, h - 10);
+                ctx.fillText(`▶ ${romText}`, 12, h - 9);
 
                 ctx.restore();
 
@@ -1157,7 +1286,7 @@
         }
 
         /* ==========================================================================
-           6. СЛУШАТЕЛИ ПОЛЗУНКОВ
+           8. ПОЛЗУНКИ ROM И ШКАЛЫ БОЛИ
            ========================================================================== */
 
         document.getElementById('rom-slider').addEventListener('input', (e) => {
@@ -1169,11 +1298,11 @@
         });
 
         /* ==========================================================================
-           7. FIREBASE REALTIME СЧЁТЧИК ПОСЕТИТЕЛЕЙ (БЕЗ НАКРУТОК)
+           9. ЖИВОЙ СЧЁТЧИК ПОСЕТИТЕЛЕЙ (FIREBASE)
            ========================================================================== */
 
         let activeRealtimeDbUrl = null;
-        const DEVICE_STORAGE_KEY = 'hoophab_unique_prod_visitor_v1';
+        const DEVICE_STORAGE_KEY = 'hoophab_unique_prod_visitor_v34';
 
         function setDisplayCounter(val) {
             if (val !== null && val !== undefined && !isNaN(val)) {
@@ -1187,7 +1316,6 @@
                 "https://huesos-94382-default-rtdb.europe-west1.firebasedatabase.app"
             ];
 
-            // Автоопределение доступного сервера
             for (let url of candidates) {
                 try {
                     const res = await fetch(`${url}/stats/visitors_count.json`, { method: 'GET' });
@@ -1221,7 +1349,6 @@
                 const db = firebase.database();
                 const visitsRef = db.ref('stats/visitors_count');
 
-                // Синхронный слушатель в реальном времени на всех ПК и смартфонах
                 visitsRef.on('value', (snap) => {
                     const val = snap.val();
                     if (val !== null && val !== undefined) {
@@ -1229,7 +1356,6 @@
                     }
                 });
 
-                // Инкремент только при первом заходе с нового устройства
                 const isNewDevice = !localStorage.getItem(DEVICE_STORAGE_KEY);
                 if (isNewDevice) {
                     visitsRef.transaction((current) => {
@@ -1241,7 +1367,6 @@
                     });
                 }
             } catch (err) {
-                // Скоростной резервный REST
                 try {
                     const isNew = !localStorage.getItem(DEVICE_STORAGE_KEY);
                     const getRes = await fetch(`${activeRealtimeDbUrl}/stats/visitors_count.json`);
@@ -1258,14 +1383,12 @@
                         }
                         setDisplayCounter(count);
                     }
-                } catch (e) {
-                    console.log('Visitor Counter connected');
-                }
+                } catch (e) {}
             }
         }
 
         /* ==========================================================================
-           8. ЗАПУСК ПРИЛОЖЕНИЯ
+           10. ЗАПУСК
            ========================================================================== */
 
         window.addEventListener('DOMContentLoaded', () => {
